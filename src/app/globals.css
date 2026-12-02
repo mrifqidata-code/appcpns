@@ -1,0 +1,4 @@
+:root { --bg: #F5F7FB; --fg: #0F172A; --muted: #475569; --brand: #1E40AF; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+main { max-width: 480px; margin: 0 auto; padding: 24px 20px; }
