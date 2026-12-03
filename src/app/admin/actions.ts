@@ -20,6 +20,21 @@ export async function simpanSoalAksi(f: FormData) {
   redirect(ajukan ? "/admin/soal?ok=diajukan" : `/admin/soal/${box.id}?ok=tersimpan`);
 }
 
+export async function ajukanSemuaAksi() {
+  const { uid } = await aktor("editor_konten");
+  const box = { n: 0 };
+  await coba("/admin/soal", async () => { box.n = await rpc<number>("cms_ajukan_semua", { uid }); });
+  redirect(`/admin/soal?ok=${box.n}+soal+diajukan`);
+}
+
+export async function setujuiMassalAksi(f: FormData) {
+  const { uid } = await aktor("reviewer");
+  const ids = f.getAll("id").map(String);
+  const box = { n: 0 };
+  await coba("/admin/review", async () => { box.n = await rpc<number>("cms_setujui_massal", { uid, p_ids: ids }); });
+  redirect(`/admin/review?ok=${box.n}+soal+disetujui`);
+}
+
 export async function reviewAksi(f: FormData) {
   const { uid } = await aktor("reviewer");
   const id = teks(f, "id");

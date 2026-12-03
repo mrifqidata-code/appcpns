@@ -1,25 +1,44 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { aktor, type RingkasSoal } from "@/lib/cms";
+import { aktor, type DetailSoal, type RingkasSoal } from "@/lib/cms";
 import { rpc } from "@/lib/tryout";
+import { setujuiMassalAksi } from "../actions";
+import PilihSemua from "./PilihSemua";
 
 async function Isi({ searchParams }: PageProps<"/admin/review">) {
   const { uid } = await aktor("reviewer");
-  const { ok } = await searchParams;
+  const { ok, galat } = await searchParams;
   const antre = await rpc<RingkasSoal[]>("cms_antrean_review", { uid });
+  const detail = await Promise.all(antre.map((s) => rpc<DetailSoal>("cms_detail_soal", { uid, p_soal: s.id })));
   return (
     <main className="admin">
       <h1>Antrean review</h1>
-      {ok && <p className="info" role="status">Review tersimpan.</p>}
-      <div className="kolom">
-        {antre.length === 0 && <p className="muted">Tidak ada soal menunggu review.</p>}
-        {antre.map((s) => (
-          <Link key={s.id} href={`/admin/soal/${s.id}`} className="kartu" style={{ textDecoration: "none", color: "inherit" }}>
-            <span className="muted">Tahap {s.tahap} · {s.subtes} · {s.sub_topik}</span>
-            <span>{s.teks}</span>
-          </Link>
-        ))}
-      </div>
+      {ok && <p className="info" role="status">{String(ok)}.</p>}
+      {galat && <p role="alert" className="galat">{String(galat)}</p>}
+      {antre.length === 0 && <p className="muted">Tidak ada soal menunggu review.</p>}
+      <form action={setujuiMassalAksi} className="kolom">
+        {antre.length > 0 && (
+          <>
+            <p className="muted">Baca tiap soal, centang yang kunci dan pembahasannya benar, lalu tekan Setujui. Soal yang bermasalah buka lewat tautan Buka untuk ditolak dengan catatan.</p>
+            <PilihSemua />
+          </>
+        )}
+        {antre.map((s, i) => {
+          const d = detail[i];
+          return (
+            <div key={s.id} className="kartu">
+              <label><input type="checkbox" name="id" value={s.id} /> <span className="muted">Tahap {s.tahap} · {s.subtes} · {s.sub_topik}</span></label>
+              <div>{d.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
+              <ul>
+                {d.opsi.map((o) => <li key={o.label}><b>{o.label}.</b> {o.teks}{o.benar ? " ✔ kunci" : ""}{o.skor !== null ? ` · skor ${o.skor}` : ""}</li>)}
+              </ul>
+              {d.pembahasan && <p className="muted">Pembahasan: {d.pembahasan.teks}</p>}
+              <Link href={`/admin/soal/${s.id}`}>Buka</Link>
+            </div>
+          );
+        })}
+        {antre.length > 0 && <button className="tombol utama">Setujui yang dicentang</button>}
+      </form>
       <Link href="/admin">Kembali</Link>
     </main>
   );
