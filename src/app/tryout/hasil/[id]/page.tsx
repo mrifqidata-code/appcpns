@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { rpc, type HasilTryout } from "@/lib/tryout";
+import { rpc, type HasilTryout, type Ulasan as UlasanData } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
+import Ulasan from "./Ulasan";
 
 async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
   const { id } = await params;
@@ -10,6 +11,7 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
   if (!user) redirect("/masuk");
   const h = await rpc<HasilTryout>("hasil_attempt", { uid: user.id, p_attempt: id }).catch(() => null);
   if (!h) redirect(`/tryout/ujian/${id}`);
+  const ulasan = await rpc<UlasanData>("pembahasan_attempt", { uid: user.id, p_attempt: id });
   const subtes = Object.entries(h.detail.subtes);
   const belum = subtes.filter(([, s]) => !s.lulus).map(([k]) => k);
   return (
@@ -34,6 +36,7 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
         {h.detail.rata_detik !== null && <div className="muted">Rata-rata {Math.round(h.detail.rata_detik)} detik per soal</div>}
       </div>
       <p className="muted">Skor dihitung dengan aturan konfigurasi ujian versi {h.detail.konfigurasi_versi}.</p>
+      {ulasan.status === "ok" && <Ulasan soal={ulasan.soal} gratis={ulasan.gratis} sisaJatah={ulasan.sisa_jatah} />}
       <Link className="tombol" href="/tryout">Kembali ke daftar tryout</Link>
     </main>
   );

@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { rpc, type HalamanCat } from "@/lib/tryout";
+import { rpc, type HalamanCat, type Pembahasan } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 
 async function uid() {
@@ -28,4 +28,8 @@ export async function simpanAksi(attemptId: string, j: JawabanKirim): Promise<{ 
 export async function selesaiAksi(attemptId: string) {
   await rpc("selesaikan_tryout", { uid: await uid(), p_attempt: attemptId });
   redirect(`/tryout/hasil/${attemptId}`);
+}
+
+export async function pembahasanTryout(soalId: string): Promise<Pembahasan> {
+  return rpc<Pembahasan>("buka_pembahasan", { uid: await uid(), p_soal: soalId });
 }

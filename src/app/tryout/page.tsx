@@ -23,6 +23,7 @@ async function Isi({ searchParams }: PageProps<"/tryout">) {
   return (
     <main>
       <h1>Tryout</h1>
+      <nav style={{ display: "flex", gap: 16 }}><Link href="/langganan">Paket</Link><Link href="/analitik">Analitik</Link></nav>
       {typeof info === "string" && INFO[info] && <p role="alert" className="galat">{INFO[info]}</p>}
       <div className="kolom">
         {paket.length === 0 && <p className="muted">Belum ada paket tryout.</p>}
