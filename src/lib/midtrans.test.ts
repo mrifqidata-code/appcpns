@@ -1,0 +1,34 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { petaStatus, tandaTanganValid, type Notifikasi } from "./midtrans";
+
+const KUNCI = "SB-Mid-server-xxx";
+const n = (o: Partial<Notifikasi> = {}): Notifikasi => {
+  const dasar = { order_id: "KC-1", status_code: "200", gross_amount: "49000.00", transaction_status: "settlement", signature_key: "" };
+  const x = { ...dasar, ...o };
+  if (!o.signature_key) x.signature_key = createHash("sha512").update(x.order_id + x.status_code + x.gross_amount + KUNCI).digest("hex");
+  return x;
+};
+
+describe("tanda tangan notifikasi Midtrans", () => {
+  it("valid bila dihitung dengan server key yang sama", () => expect(tandaTanganValid(n(), KUNCI)).toBe(true));
+  it("menolak server key lain, nominal diubah, dan tanda tangan kosong atau bukan hex", () => {
+    expect(tandaTanganValid(n(), "kunci-lain")).toBe(false);
+    expect(tandaTanganValid({ ...n(), gross_amount: "1.00" }, KUNCI)).toBe(false);
+    expect(tandaTanganValid({ ...n(), signature_key: "" }, KUNCI)).toBe(false);
+    expect(tandaTanganValid({ ...n(), signature_key: "zzzz" }, KUNCI)).toBe(false);
+  });
+});
+
+describe("pemetaan status", () => {
+  it("settlement dan capture yang lolos fraud check berhasil", () => {
+    expect(petaStatus({ transaction_status: "settlement" })).toBe("berhasil");
+    expect(petaStatus({ transaction_status: "capture", fraud_status: "accept" })).toBe("berhasil");
+  });
+  it("capture yang ditantang fraud check belum dianggap berhasil", () => expect(petaStatus({ transaction_status: "capture", fraud_status: "challenge" })).toBeNull());
+  it("pending diabaikan, expire dan batal dipetakan", () => {
+    expect(petaStatus({ transaction_status: "pending" })).toBeNull();
+    expect(petaStatus({ transaction_status: "expire" })).toBe("kedaluwarsa");
+    for (const s of ["deny", "cancel", "failure"]) expect(petaStatus({ transaction_status: s })).toBe("gagal");
+  });
+});

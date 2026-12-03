@@ -1,0 +1,19 @@
+import { petaStatus, tandaTanganValid, type Notifikasi } from "@/lib/midtrans";
+import { rpc } from "@/lib/tryout";
+
+// URL ini diisi di dashboard Midtrans (Settings, Configuration, Payment Notification URL).
+export async function POST(req: Request) {
+  const kunci = process.env.MIDTRANS_SERVER_KEY;
+  if (!kunci) return new Response("belum dikonfigurasi", { status: 503 });
+  const n = (await req.json().catch(() => null)) as Notifikasi | null;
+  if (!n?.order_id || !tandaTanganValid(n, kunci)) return new Response("tanda tangan tidak valid", { status: 401 });
+  const hasil = petaStatus(n);
+  if (!hasil) return Response.json({ status: "diabaikan" });
+  try {
+    const r = await rpc("proses_pembayaran", { p_order_id: n.order_id, p_hasil: hasil, p_nominal: Math.round(Number(n.gross_amount)), p_metode: n.payment_type ?? null });
+    return Response.json(r);
+  } catch (e) {
+    // 400 untuk transaksi tak dikenal atau nominal tak cocok: Midtrans akan mencoba lagi dan kita tidak mengaktifkan apa pun.
+    return new Response(e instanceof Error ? e.message : "gagal", { status: 400 });
+  }
+}
