@@ -33,3 +33,13 @@ export async function verifOtp(s: StatusMasuk, f: FormData): Promise<StatusMasuk
   if (error || !data.user) return { ...s, galat: "Kode salah atau sudah kedaluwarsa (5 menit)." };
   redirect(await setelahMasuk(data.user.id));
 }
+
+// Tautan masuk lewat email: gratis dan tanpa penyedia SMS. Tautan membuka /auth/callback di browser yang sama.
+export async function kirimEmail(_: { terkirim?: boolean; galat?: string }, f: FormData) {
+  const email = String(f.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { galat: "Email tidak valid." };
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const { error } = await (await supabaseServer()).auth.signInWithOtp({ email, options: { emailRedirectTo: `${origin}/auth/callback` } });
+  return error ? { galat: "Tautan belum bisa dikirim. Coba lagi sebentar." } : { terkirim: true };
+}
