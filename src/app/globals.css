@@ -24,3 +24,22 @@ h2 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; }
 .baris { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; color: var(--fg); text-decoration: none; }
 .baris.mati { opacity: .6; }
 .tautan { background: none; border: none; color: var(--brand); font: inherit; font-size: 14px; min-height: 44px; cursor: pointer; text-align: left; padding: 0; }
+.tombol.mati { background: #F1F5F9; color: var(--muted); cursor: default; }
+.tombol.gelap { background: #0F172A; border-color: #0F172A; color: #fff; }
+.tombol.ragu { border-color: #B45309; background: #FEF3C7; color: #78350F; }
+.tombol.ragu.aktif { background: #B45309; color: #fff; }
+.cat { display: flex; flex-direction: column; min-height: 100dvh; max-width: 480px; margin: 0 auto; }
+.cat-atas { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #E2E8F0; position: sticky; top: 0; z-index: 2; }
+.timer { font-size: 18px; font-weight: 700; color: var(--brand); background: #EEF2FF; padding: 6px 12px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.cat-isi { padding: 20px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.cat-bawah { padding: 12px 20px 20px; background: #fff; border-top: 1px solid #E2E8F0; position: sticky; bottom: 0; }
+.nav3 { display: flex; gap: 10px; }
+.nav3 .tombol { font-size: 14px; }
+.grid-nomor { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.nomor { min-height: 34px; border: none; border-radius: 6px; background: #E2E8F0; color: #1E293B; font: 600 11px inherit; font-family: inherit; cursor: pointer; padding: 0; }
+.nomor.n-jawab { background: #047857; color: #fff; }
+.nomor.n-ragu { background: #B45309; color: #fff; }
+.nomor.n-aktif { outline: 2px solid var(--brand); outline-offset: 2px; }
+.info-offline { margin: 0; padding: 8px 20px; background: #FEF3C7; color: #78350F; font-size: 13px; }
+.modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: flex; align-items: flex-end; justify-content: center; padding: 16px; z-index: 10; }
+.modal .kartu { width: 100%; max-width: 448px; }
