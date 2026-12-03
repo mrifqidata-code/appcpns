@@ -3,6 +3,7 @@ import Link from "next/link";
 import { hitungHariKe } from "@/lib/profil";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
+import { rpc } from "@/lib/tryout";
 
 async function Isi() {
   const user = await penggunaSaatIni();
@@ -16,6 +17,7 @@ async function Isi() {
     );
   }
   const { data: p } = await admin().from("profil").select("nama, formasi_incaran, tanggal_ujian_target").eq("user_id", user.id).maybeSingle();
+  const peran = await rpc<string[]>("peran_saya", { uid: user.id });
   const hari = p?.tanggal_ujian_target ? hitungHariKe(p.tanggal_ujian_target) : null;
   return (
     <main>
@@ -27,7 +29,11 @@ async function Isi() {
         </p>
       ) : null}
       <Link className="tombol utama" href="/latihan">Mulai latihan</Link>
-      <Link className="tombol" href="/profil" style={{ marginTop: 10 }}>Ubah target</Link>
+      <Link className="tombol utama" href="/tryout" style={{ marginTop: 10 }}>Tryout SKD</Link>
+      <Link className="tombol" href="/analitik" style={{ marginTop: 10 }}>Analitik</Link>
+      <Link className="tombol" href="/langganan" style={{ marginTop: 10 }}>Langganan</Link>
+      <Link className="tombol" href="/profil" style={{ marginTop: 10 }}>{p?.nama ? "Ubah target" : "Lengkapi profil"}</Link>
+      {peran.length > 0 && <Link className="tombol gelap" href="/admin" style={{ marginTop: 10 }}>Admin</Link>}
     </main>
   );
 }
