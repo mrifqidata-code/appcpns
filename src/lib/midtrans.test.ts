@@ -36,12 +36,12 @@ describe("pemetaan status", () => {
 describe("statusResmi", () => {
   afterEach(() => vi.unstubAllGlobals());
   it("memakai jawaban Midtrans bila order_id cocok, menolak bila beda atau gagal", async () => {
-    const jawab = (ok: boolean, body: object) => vi.stubGlobal("fetch", vi.fn(async () => ({ ok, json: async () => body })));
+    const jawab = (ok: boolean, body: object) => vi.stubGlobal("fetch", vi.fn(async () => ({ ok, status: 401, text: async () => "", json: async () => body })));
     jawab(true, { order_id: "KC-1", transaction_status: "settlement", gross_amount: "49000.00" });
     expect((await statusResmi("KC-1", KUNCI))?.transaction_status).toBe("settlement");
     jawab(true, { order_id: "KC-lain", transaction_status: "settlement" });
     expect(await statusResmi("KC-1", KUNCI)).toBeNull();
-    jawab(false, {});
+    jawab(false, {}); vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await statusResmi("KC-1", KUNCI)).toBeNull();
   });
 });

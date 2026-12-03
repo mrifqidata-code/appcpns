@@ -44,7 +44,7 @@ export async function buatHalamanBayar(o: { orderId: string; nominal: number; na
 export async function statusResmi(orderId: string, kunci: string): Promise<Notifikasi | null> {
   const host = process.env.MIDTRANS_IS_PRODUCTION === "true" ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
   const r = await fetch(`${host}/v2/${encodeURIComponent(orderId)}/status`, { headers: { Accept: "application/json", Authorization: "Basic " + Buffer.from(kunci + ":").toString("base64") } });
-  if (!r.ok) return null;
+  if (!r.ok) { console.error("midtrans: status resmi ditolak", r.status, await r.text().catch(() => "")); return null; }
   const j = (await r.json()) as Notifikasi;
   return j.order_id === orderId ? j : null;
 }
