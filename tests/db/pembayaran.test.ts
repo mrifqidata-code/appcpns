@@ -12,12 +12,12 @@ const tierDari = async (u: string) => (await db.query<{ t: string }>(`select tie
 const bayar = (order: string, nominal: number, hasil = "berhasil") => rpc(`proses_pembayaran($1,$2,$3,'qris')`, [order, hasil, nominal]);
 
 describe("buat transaksi", () => {
-  it("nominal dari harga paket di database, order id unik, dan dipakai ulang bila masih menunggu", async () => {
+  it("nominal dari harga paket di database, dan tiap klik bayar mendapat order id baru (Midtrans menolak order id ganda)", async () => {
     const u = await user(db);
     const a = await rpc(`buat_transaksi($1,$2)`, [u, await paket("premium")]);
     expect(a.nominal).toBe(49000);
     expect(a.order_id).toMatch(/^KC-/);
-    expect((await rpc(`buat_transaksi($1,$2)`, [u, await paket("premium")])).order_id).toBe(a.order_id);
+    expect((await rpc(`buat_transaksi($1,$2)`, [u, await paket("premium")])).order_id).not.toBe(a.order_id);
     expect((await rpc(`buat_transaksi($1,$2)`, [u, await paket("pro")])).order_id).not.toBe(a.order_id);
     expect((await rpc(`buat_transaksi($1,$2)`, [await user(db), await paket("premium")])).order_id).not.toBe(a.order_id);
   });
