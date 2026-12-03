@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const DILINDUNGI = ["/profil", "/latihan", "/tryout", "/akun"];
+const DILINDUNGI = ["/profil", "/latihan", "/tryout", "/akun", "/admin", "/langganan", "/analitik"];
 
 // Menyegarkan sesi Supabase di tiap request dan mengarahkan yang belum masuk.
 export async function proxy(req: NextRequest) {
