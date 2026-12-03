@@ -48,7 +48,7 @@ describe("paket tryout dari seed", () => {
   it("SQL paket membuat 110 item berurut TWK, TIU, TKP", async () => {
     await db.exec(readFileSync("supabase/seed/paket-tryout.sql", "utf8"));
     const r = await db.query<{ k: string; n: number }>(`select st.subtes_kode k, count(*)::int n from item_paket i join soal s on s.id = i.soal_id join sub_topik st on st.id = s.sub_topik_id group by 1 order by 1`);
-    expect(r.rows.map((x) => x.n)).toEqual([30, 35, 45]);
+    expect(Object.fromEntries(r.rows.map((x) => [x.k, x.n]))).toEqual({ TWK: 30, TIU: 35, TKP: 45 });
     const urut = (await db.query<{ k: string }>(`select st.subtes_kode k from item_paket i join soal s on s.id = i.soal_id join sub_topik st on st.id = s.sub_topik_id order by i.urutan`)).rows.map((x) => x.k);
     expect(urut.indexOf("TIU")).toBe(30); expect(urut.indexOf("TKP")).toBe(65);
   });
