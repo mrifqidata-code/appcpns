@@ -1,0 +1,19 @@
+# Dipakai `supabase start` dan `supabase config push`. OTP kedaluwarsa 5 menit sesuai PRD.
+project_id = "kisicpns"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+max_frequency = "60s"
+# Penyedia SMS (Twilio/MessageBird/Vonage) perlu akun sendiri. Isi saat tersedia.
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"

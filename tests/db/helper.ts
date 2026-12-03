@@ -5,7 +5,7 @@ import { join } from "node:path";
 // Postgres in-process. Supabase menyediakan auth.users; di tes cukup stub.
 export async function dbBaru() {
   const db = new PGlite();
-  await db.exec(`create schema auth; create table auth.users (id uuid primary key default gen_random_uuid(), email text);`);
+  await db.exec(`create schema auth; create table auth.users (id uuid primary key default gen_random_uuid(), email text, phone text, raw_user_meta_data jsonb, raw_app_meta_data jsonb); create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null, created_at timestamptz not null default now());`);
   const dir = join(process.cwd(), "supabase/migrations");
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) {
     await db.exec(readFileSync(join(dir, f), "utf8"));

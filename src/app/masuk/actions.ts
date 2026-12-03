@@ -1,0 +1,35 @@
+"use server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { normalisasiHp } from "@/lib/profil";
+import { admin } from "@/lib/supabase/admin";
+import { supabaseServer } from "@/lib/supabase/server";
+import { setelahMasuk } from "@/lib/tujuan";
+
+export type StatusMasuk = { tahap: "hp" | "kode"; hp?: string; galat?: string };
+
+export async function masukGoogle() {
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const { data, error } = await (await supabaseServer()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${origin}/auth/callback` } });
+  if (error || !data.url) redirect("/masuk?galat=1");
+  redirect(data.url);
+}
+
+export async function kirimOtp(_: StatusMasuk, f: FormData): Promise<StatusMasuk> {
+  const hp = normalisasiHp(String(f.get("hp") ?? ""));
+  if (!hp) return { tahap: "hp", galat: "Nomor HP tidak valid. Contoh: 0812 3456 7890." };
+  const { data: boleh } = await admin().rpc("izinkan_otp", { nomor: hp });
+  if (!boleh) return { tahap: "hp", galat: "Terlalu banyak permintaan kode. Coba lagi dalam 1 jam." };
+  const { error } = await (await supabaseServer()).auth.signInWithOtp({ phone: hp });
+  if (error) return { tahap: "hp", galat: "Kode belum bisa dikirim. Coba lagi sebentar." };
+  return { tahap: "kode", hp };
+}
+
+export async function verifOtp(s: StatusMasuk, f: FormData): Promise<StatusMasuk> {
+  const token = String(f.get("kode") ?? "").trim();
+  if (!s.hp || !/^\d{6}$/.test(token)) return { ...s, galat: "Masukkan 6 digit kode." };
+  const { data, error } = await (await supabaseServer()).auth.verifyOtp({ phone: s.hp, token, type: "sms" });
+  if (error || !data.user) return { ...s, galat: "Kode salah atau sudah kedaluwarsa (5 menit)." };
+  redirect(await setelahMasuk(data.user.id));
+}
