@@ -39,3 +39,12 @@ export async function buatHalamanBayar(o: { orderId: string; nominal: number; na
   if (!r.ok || !j.redirect_url) throw new Error(j.error_messages?.[0] ?? "gagal_membuat_pembayaran");
   return j.redirect_url;
 }
+
+// Tanda tangan notifikasi bisa memakai kunci lain (Midtrans kini punya banyak Server Key). Cadangannya: tanya status ke Midtrans dengan kunci kita.
+export async function statusResmi(orderId: string, kunci: string): Promise<Notifikasi | null> {
+  const host = process.env.MIDTRANS_IS_PRODUCTION === "true" ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
+  const r = await fetch(`${host}/v2/${encodeURIComponent(orderId)}/status`, { headers: { Accept: "application/json", Authorization: "Basic " + Buffer.from(kunci + ":").toString("base64") } });
+  if (!r.ok) return null;
+  const j = (await r.json()) as Notifikasi;
+  return j.order_id === orderId ? j : null;
+}

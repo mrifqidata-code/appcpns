@@ -1,12 +1,14 @@
-import { petaStatus, tandaTanganValid, type Notifikasi } from "@/lib/midtrans";
+import { petaStatus, statusResmi, tandaTanganValid, type Notifikasi } from "@/lib/midtrans";
 import { rpc } from "@/lib/tryout";
 
 // URL ini diisi di dashboard Midtrans (Settings, Configuration, Payment Notification URL).
 export async function POST(req: Request) {
   const kunci = process.env.MIDTRANS_SERVER_KEY?.trim(); // spasi/baris baru bawaan salin-tempel membuat tanda tangan tak pernah cocok
   if (!kunci) { console.error("midtrans: MIDTRANS_SERVER_KEY kosong"); return new Response("belum dikonfigurasi", { status: 503 }); }
-  const n = (await req.json().catch(() => null)) as Notifikasi | null;
-  if (!n?.order_id || !tandaTanganValid(n, kunci)) { console.error("midtrans: tanda tangan tidak valid", n?.order_id, n?.status_code, n?.gross_amount); return new Response("tanda tangan tidak valid", { status: 401 }); }
+  const terima = (await req.json().catch(() => null)) as Notifikasi | null;
+  // Data yang dipakai selalu yang terverifikasi: tanda tangan cocok, atau jawaban status resmi dari Midtrans.
+  const n = !terima?.order_id ? null : tandaTanganValid(terima, kunci) ? terima : await statusResmi(terima.order_id, kunci).catch(() => null);
+  if (!n) { console.error("midtrans: tanda tangan tidak valid dan status resmi tidak terbaca", terima?.order_id, terima?.status_code, terima?.gross_amount); return new Response("tanda tangan tidak valid", { status: 401 }); }
   const hasil = petaStatus(n);
   if (!hasil) return Response.json({ status: "diabaikan" });
   try {

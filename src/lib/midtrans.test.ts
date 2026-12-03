@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
-import { petaStatus, tandaTanganValid, type Notifikasi } from "./midtrans";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { petaStatus, statusResmi, tandaTanganValid, type Notifikasi } from "./midtrans";
 
 const KUNCI = "SB-Mid-server-xxx";
 const n = (o: Partial<Notifikasi> = {}): Notifikasi => {
@@ -30,5 +30,18 @@ describe("pemetaan status", () => {
     expect(petaStatus({ transaction_status: "pending" })).toBeNull();
     expect(petaStatus({ transaction_status: "expire" })).toBe("kedaluwarsa");
     for (const s of ["deny", "cancel", "failure"]) expect(petaStatus({ transaction_status: s })).toBe("gagal");
+  });
+});
+
+describe("statusResmi", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("memakai jawaban Midtrans bila order_id cocok, menolak bila beda atau gagal", async () => {
+    const jawab = (ok: boolean, body: object) => vi.stubGlobal("fetch", vi.fn(async () => ({ ok, json: async () => body })));
+    jawab(true, { order_id: "KC-1", transaction_status: "settlement", gross_amount: "49000.00" });
+    expect((await statusResmi("KC-1", KUNCI))?.transaction_status).toBe("settlement");
+    jawab(true, { order_id: "KC-lain", transaction_status: "settlement" });
+    expect(await statusResmi("KC-1", KUNCI)).toBeNull();
+    jawab(false, {});
+    expect(await statusResmi("KC-1", KUNCI)).toBeNull();
   });
 });
