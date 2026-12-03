@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { aktor, type DetailSoal, type RingkasSoal } from "@/lib/cms";
+import { penggunaSaatIni } from "@/lib/supabase/server";
 import { rpc } from "@/lib/tryout";
 import { setujuiMassalAksi } from "../actions";
 import PilihSemua from "./PilihSemua";
@@ -8,11 +9,13 @@ import PilihSemua from "./PilihSemua";
 async function Isi({ searchParams }: PageProps<"/admin/review">) {
   const { uid } = await aktor("reviewer");
   const { ok, galat } = await searchParams;
+  const email = (await penggunaSaatIni())?.email;
   const antre = await rpc<RingkasSoal[]>("cms_antrean_review", { uid });
   const detail = await Promise.all(antre.map((s) => rpc<DetailSoal>("cms_detail_soal", { uid, p_soal: s.id })));
   return (
     <main className="admin">
       <h1>Antrean review</h1>
+      <p className="muted">Masuk sebagai {email}</p>
       {ok && <p className="info" role="status">{String(ok)}.</p>}
       {galat && <p role="alert" className="galat">{String(galat)}</p>}
       {antre.length === 0 && <p className="muted">Tidak ada soal menunggu review.</p>}
