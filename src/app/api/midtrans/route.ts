@@ -3,10 +3,10 @@ import { rpc } from "@/lib/tryout";
 
 // URL ini diisi di dashboard Midtrans (Settings, Configuration, Payment Notification URL).
 export async function POST(req: Request) {
-  const kunci = process.env.MIDTRANS_SERVER_KEY;
-  if (!kunci) return new Response("belum dikonfigurasi", { status: 503 });
+  const kunci = process.env.MIDTRANS_SERVER_KEY?.trim(); // spasi/baris baru bawaan salin-tempel membuat tanda tangan tak pernah cocok
+  if (!kunci) { console.error("midtrans: MIDTRANS_SERVER_KEY kosong"); return new Response("belum dikonfigurasi", { status: 503 }); }
   const n = (await req.json().catch(() => null)) as Notifikasi | null;
-  if (!n?.order_id || !tandaTanganValid(n, kunci)) return new Response("tanda tangan tidak valid", { status: 401 });
+  if (!n?.order_id || !tandaTanganValid(n, kunci)) { console.error("midtrans: tanda tangan tidak valid", n?.order_id, n?.status_code, n?.gross_amount); return new Response("tanda tangan tidak valid", { status: 401 }); }
   const hasil = petaStatus(n);
   if (!hasil) return Response.json({ status: "diabaikan" });
   try {
@@ -14,6 +14,7 @@ export async function POST(req: Request) {
     return Response.json(r);
   } catch (e) {
     // 400 untuk transaksi tak dikenal atau nominal tak cocok: Midtrans akan mencoba lagi dan kita tidak mengaktifkan apa pun.
+    console.error("midtrans: proses_pembayaran gagal", n.order_id, e instanceof Error ? e.message : e);
     return new Response(e instanceof Error ? e.message : "gagal", { status: 400 });
   }
 }
