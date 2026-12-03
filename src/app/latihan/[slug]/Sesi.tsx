@@ -1,0 +1,115 @@
+"use client";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { detikKeReset, formatSisa } from "@/lib/waktu";
+import { jawabAksi, laporSoal, muatSoal, pembahasanAksi, type HasilJawab, type HasilPembahasan } from "./actions";
+
+type Opsi = { id: string; label: string; teks: string };
+type Soal = { soal_id: string; teks: string; gambar_url: string | null; opsi: Opsi[] };
+
+export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soal[]; sisaAwal: number | null }) {
+  const [antre, setAntre] = useState(awal);
+  const [i, setI] = useState(0);
+  const [pilih, setPilih] = useState<string | null>(null);
+  const [hasil, setHasil] = useState<HasilJawab | null>(null);
+  const [bahas, setBahas] = useState<HasilPembahasan | null>(null);
+  const [sisa, setSisa] = useState(sisaAwal);
+  const [galat, setGalat] = useState<string | null>(null);
+  const [habis, setHabis] = useState(sisaAwal === 0);
+  const [lapor, setLapor] = useState<string | null>(null);
+  const [menunggu, mulai] = useTransition();
+  const t0 = useRef(0);
+  useEffect(() => { t0.current = Date.now(); }, []);
+
+  const soal = antre[i];
+
+  if (habis) {
+    return (
+      <div className="kartu">
+        <h2>Kuota latihan hari ini habis</h2>
+        <p className="muted">Kuota kembali pukul 00.00 WIB, {formatSisa(detikKeReset())} lagi. Premium dan Pro tanpa batas soal.</p>
+      </div>
+    );
+  }
+  if (!soal) {
+    return (
+      <div className="kartu">
+        <h2>{galat ?? "Belum ada soal di sub-topik ini"}</h2>
+        <p className="muted">Soal baru ditambahkan secara berkala.</p>
+      </div>
+    );
+  }
+
+  const jawab = (opsiId: string) => {
+    if (hasil || menunggu) return;
+    setPilih(opsiId);
+    mulai(async () => {
+      const r = await jawabAksi(soal.soal_id, opsiId, (Date.now() - t0.current) / 1000);
+      if (r.galat) { setGalat(r.galat); setPilih(null); return; }
+      if (r.status === "kuota_habis") { setHabis(true); return; }
+      setGalat(null); setHasil(r); setSisa(r.sisa);
+    });
+  };
+
+  const lanjut = () => {
+    setPilih(null); setHasil(null); setBahas(null); setLapor(null); t0.current = Date.now();
+    if (i + 1 < antre.length) return setI(i + 1);
+    mulai(async () => {
+      const r = await muatSoal(slug);
+      if (r.soal.length === 0 && sisa === 0) return setHabis(true);
+      setAntre(r.soal); setI(0); if (r.galat) setGalat(r.galat);
+    });
+  };
+
+  const kelas = (o: Opsi) => {
+    if (!hasil) return pilih === o.id ? "opsi dipilih" : "opsi";
+    const k = hasil.kunci;
+    if (k.opsi_id) return o.id === k.opsi_id ? "opsi benar" : o.id === pilih ? "opsi salah" : "opsi";
+    return o.id === pilih ? "opsi dipilih" : "opsi";
+  };
+
+  return (
+    <div className="kolom" style={{ gap: 14 }}>
+      <div className="muted" aria-live="polite">
+        Soal {i + 1} dari {antre.length}{sisa !== null ? ` · sisa kuota hari ini: ${sisa}` : ""}
+      </div>
+      <div className="soal">{soal.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
+      <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
+        {soal.opsi.map((o) => (
+          <button key={o.id} className={kelas(o)} role="radio" aria-checked={pilih === o.id} disabled={!!hasil || menunggu} onClick={() => jawab(o.id)}>
+            <b>{o.label}.</b> {o.teks}
+            {hasil?.kunci.skor && <span className="skor"> · skor {hasil.kunci.skor[o.id]}</span>}
+          </button>
+        ))}
+      </div>
+      {galat && <p role="alert" className="galat">{galat}</p>}
+      {hasil && (
+        <div className="kartu" aria-live="polite">
+          <strong>{hasil.benar === null ? `Skor kamu: ${hasil.skor} dari 5` : hasil.benar ? "Benar" : "Salah"}</strong>
+          {!bahas ? (
+            <button className="tombol" disabled={menunggu} onClick={() => mulai(async () => setBahas(await pembahasanAksi(soal.soal_id)))}>Lihat pembahasan</button>
+          ) : bahas.status === "ok" ? (
+            <div>{bahas.teks?.split("\n").map((b, n) => <p key={n}>{b}</p>)}{bahas.rujukan && <p className="muted">Rujukan: {bahas.rujukan}</p>}</div>
+          ) : bahas.status === "terkunci" ? (
+            <div>
+              {bahas.cuplikan?.split("\n").map((b, n) => <p key={n}>{b}</p>)}
+              <p className="buram" aria-hidden="true">Pembahasan lengkap tersedia untuk Premium dan Pro.</p>
+              <p className="muted">Jatah pembahasan gratis hari ini sudah habis.</p>
+            </div>
+          ) : <p className="muted">Pembahasan belum tersedia.</p>}
+          <button className="tombol utama" disabled={menunggu} onClick={lanjut}>Soal berikutnya</button>
+          {lapor === null ? (
+            <button className="tautan" onClick={() => setLapor("")}>Laporkan soal</button>
+          ) : lapor === "terkirim" ? <p className="muted">Laporan terkirim, terima kasih.</p> : (
+            <form className="kolom" onSubmit={(e) => { e.preventDefault(); if (lapor) mulai(async () => { await laporSoal(soal.soal_id, lapor); setLapor("terkirim"); }); }}>
+              <label htmlFor="alasan">Apa masalahnya?</label>
+              <select id="alasan" value={lapor} onChange={(e) => setLapor(e.target.value)} required>
+                <option value="">Pilih alasan</option><option>Kunci jawaban salah</option><option>Pembahasan salah atau membingungkan</option><option>Soal tidak jelas</option><option>Typo</option>
+              </select>
+              <button className="tombol" disabled={!lapor || menunggu}>Kirim laporan</button>
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

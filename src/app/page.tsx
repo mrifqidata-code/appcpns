@@ -26,7 +26,8 @@ async function Isi() {
           {p.formasi_incaran}
         </p>
       ) : null}
-      <Link className="tombol" href="/profil">Ubah target</Link>
+      <Link className="tombol utama" href="/latihan">Mulai latihan</Link>
+      <Link className="tombol" href="/profil" style={{ marginTop: 10 }}>Ubah target</Link>
     </main>
   );
 }
