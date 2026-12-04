@@ -29,7 +29,7 @@ async function Isi({ searchParams }: PageProps<"/admin/soal/impor">) {
           <li><b>Wajib:</b> sub_topik (slug, misalnya pilar-negara atau pelayanan-publik), teks, opsi_a, opsi_b, opsi_c, opsi_d, opsi_e</li>
           <li><b>TWK dan TIU:</b> kunci (isi A sampai E)</li>
           <li><b>TKP:</b> skor_a sampai skor_e (angka 1 sampai 5, berbeda tiap opsi)</li>
-          <li><b>Opsional:</b> kesulitan (1 sampai 3), pembahasan, rujukan, sumber</li>
+          <li><b>Opsional:</b> kesulitan (1 sampai 3), pembahasan, rujukan, sumber, gambar_url (alamat gambar soal yang diawali /soal/ atau https://)</li>
         </ul>
         <span className="muted">Soal masuk sebagai draf, lalu lewat alur biasa: ajukan, review dua orang. Soal yang teksnya sama dengan soal yang sudah ada dilewati. Gambar diunggah satu per satu di halaman soal setelah diimpor.</span>
       </div>

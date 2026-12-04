@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Pembahasan, SoalUlasan } from "@/lib/tryout";
 import { pembahasanTryout } from "../../actions";
+import TeksOpsi from "@/app/TeksOpsi";
 
 function Butir({ s, kunciAda }: { s: SoalUlasan; kunciAda: boolean }) {
   const [p, setP] = useState<Pembahasan | null>(null);
@@ -20,7 +21,7 @@ function Butir({ s, kunciAda }: { s: SoalUlasan; kunciAda: boolean }) {
         {s.gambar_url && <img src={s.gambar_url} alt="Gambar soal" className="gambar-soal" />}
         {s.opsi.map((o) => (
           <div key={o.id} className={kelas(o.id)}>
-            <b>{o.label}.</b> {o.teks}{s.kunci.skor && <span className="skor"> · skor {s.kunci.skor[o.id]}</span>}
+            <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />{s.kunci.skor && <span className="skor"> · skor {s.kunci.skor[o.id]}</span>}
             {o.id === s.jawaban && <span className="muted"> (jawabanmu)</span>}
           </div>
         ))}

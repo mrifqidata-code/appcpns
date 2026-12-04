@@ -24,9 +24,9 @@ export function parseCsv(teks: string): string[][] {
 }
 
 const L = ["A", "B", "C", "D", "E"];
-export type BarisSoal = { sub_topik: string; teks: string; kesulitan: string; sumber: string; pembahasan: string; rujukan: string; opsi: { label: string; teks: string; benar: boolean; skor: string | null }[] };
+export type BarisSoal = { sub_topik: string; teks: string; gambar_url: string; kesulitan: string; sumber: string; pembahasan: string; rujukan: string; opsi: { label: string; teks: string; benar: boolean; skor: string | null }[] };
 
-// Kolom wajib: sub_topik, teks, opsi_a..opsi_e. Opsional: kunci (TWK/TIU), skor_a..skor_e (TKP), kesulitan, pembahasan, rujukan, sumber.
+// Kolom wajib: sub_topik, teks, opsi_a..opsi_e. Opsional: kunci (TWK/TIU), skor_a..skor_e (TKP), gambar_url, kesulitan, pembahasan, rujukan, sumber.
 export function barisSoal(rows: string[][]): { baris: BarisSoal[]; galat: string | null } {
   if (rows.length < 2) return { baris: [], galat: "File kosong atau hanya berisi judul kolom." };
   const kolom = rows[0].map((h) => h.trim().toLowerCase());
@@ -37,7 +37,7 @@ export function barisSoal(rows: string[][]): { baris: BarisSoal[]; galat: string
   const baris = rows.slice(1).map((r) => {
     const kunci = ambil(r, "kunci").toUpperCase();
     return {
-      sub_topik: ambil(r, "sub_topik"), teks: ambil(r, "teks"), kesulitan: ambil(r, "kesulitan"), sumber: ambil(r, "sumber"),
+      sub_topik: ambil(r, "sub_topik"), teks: ambil(r, "teks"), gambar_url: ambil(r, "gambar_url"), kesulitan: ambil(r, "kesulitan"), sumber: ambil(r, "sumber"),
       pembahasan: ambil(r, "pembahasan"), rujukan: ambil(r, "rujukan"),
       opsi: L.map((l) => ({ label: l, teks: ambil(r, `opsi_${l.toLowerCase()}`), benar: kunci === l, skor: ambil(r, `skor_${l.toLowerCase()}`) || null })),
     };

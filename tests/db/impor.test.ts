@@ -43,3 +43,15 @@ describe("gambar soal", () => {
     await gagal(db.query(`select cms_set_gambar($1,$2,'u')`, [ed, id]), /soal_tidak_bisa_diedit/);
   });
 });
+
+describe("gambar_url pada impor", () => {
+  it("diterima bila /soal/ atau https, ditolak selain itu", async () => {
+    const h = await rpc(`cms_impor_soal($1,$2::jsonb)`, [ed, JSON.stringify([
+      { ...baris("Soal gambar 1"), gambar_url: "/soal/figural/x.svg" },
+      { ...baris("Soal gambar 2"), gambar_url: "javascript:alert(1)" },
+      { ...baris("Soal gambar 3"), gambar_url: "" },
+    ])]);
+    expect(h.map((x: J) => [x.ok, x.galat])).toEqual([[true, undefined], [false, "gambar_url_tidak_valid"], [true, undefined]]);
+    expect((await db.query<{ g: string }>(`select gambar_url g from soal where teks = 'Soal gambar 1'`)).rows[0].g).toBe("/soal/figural/x.svg");
+  });
+});

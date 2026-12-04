@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { antrean, kirimAntrean } from "@/lib/antrean";
 import type { SoalCat, StatusCat } from "@/lib/tryout";
 import { muatHalaman, selesaiAksi, simpanAksi } from "../../actions";
+import TeksOpsi from "@/app/TeksOpsi";
 
 const PER_HAL = 10;
 const sekarang = () => Date.now();
@@ -118,7 +119,7 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
             <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
               {soal.opsi.map((o) => (
                 <button key={o.id} role="radio" aria-checked={pilihan[soal.soal_id] === o.id} className={pilihan[soal.soal_id] === o.id ? "opsi dipilih" : "opsi"} onClick={() => pilih(o.id)}>
-                  <b>{o.label}.</b> {o.teks}
+                  <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />
                 </button>
               ))}
             </div>

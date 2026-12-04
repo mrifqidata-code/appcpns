@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { detikKeReset, formatSisa } from "@/lib/waktu";
 import { jawabAksi, laporSoal, muatSoal, pembahasanAksi, type HasilJawab, type HasilPembahasan } from "./actions";
+import TeksOpsi from "@/app/TeksOpsi";
 
 type Opsi = { id: string; label: string; teks: string };
 type Soal = { soal_id: string; teks: string; gambar_url: string | null; opsi: Opsi[] };
@@ -77,7 +78,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
         {soal.opsi.map((o) => (
           <button key={o.id} className={kelas(o)} role="radio" aria-checked={pilih === o.id} disabled={!!hasil || menunggu} onClick={() => jawab(o.id)}>
-            <b>{o.label}.</b> {o.teks}
+            <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />
             {hasil?.kunci.skor && <span className="skor"> · skor {hasil.kunci.skor[o.id]}</span>}
           </button>
         ))}

@@ -5,6 +5,7 @@ import { penggunaSaatIni } from "@/lib/supabase/server";
 import { rpc } from "@/lib/tryout";
 import { setujuiMassalAksi } from "../actions";
 import PilihSemua from "./PilihSemua";
+import TeksOpsi from "@/app/TeksOpsi";
 
 async function Isi({ searchParams }: PageProps<"/admin/review">) {
   const { uid } = await aktor("reviewer");
@@ -34,7 +35,7 @@ async function Isi({ searchParams }: PageProps<"/admin/review">) {
               <div>{d.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
               {d.gambar_url && <img src={d.gambar_url} alt="Gambar soal" className="gambar-soal" />}
               <ul>
-                {d.opsi.map((o) => <li key={o.label}><b>{o.label}.</b> {o.teks}{o.benar ? " ✔ kunci" : ""}{o.skor !== null ? ` · skor ${o.skor}` : ""}</li>)}
+                {d.opsi.map((o) => <li key={o.label}><b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />{o.benar ? " ✔ kunci" : ""}{o.skor !== null ? ` · skor ${o.skor}` : ""}</li>)}
               </ul>
               {d.pembahasan && <p className="muted">Pembahasan: {d.pembahasan.teks}</p>}
               <Link href={`/admin/soal/${s.id}`}>Buka</Link>

@@ -4,6 +4,7 @@ import { admin } from "@/lib/supabase/admin";
 import { aktor, type DetailSoal } from "@/lib/cms";
 import { rpc } from "@/lib/tryout";
 import { hapusGambarAksi, reviewAksi, simpanSoalAksi, tinjauLaporanAksi, unggahGambarAksi } from "../../actions";
+import TeksOpsi from "@/app/TeksOpsi";
 
 const L = ["A", "B", "C", "D", "E"];
 
@@ -59,7 +60,7 @@ async function Isi({ params, searchParams }: PageProps<"/admin/soal/[id]">) {
           <span className="muted">{d.subtes} · {d.sub_topik}</span>
           <div className="soal">{d.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
           {d.gambar_url && <img src={d.gambar_url} alt="Gambar soal" className="gambar-soal" />}
-          {d.opsi.map((o) => <div key={o.label} className={o.benar ? "opsi benar" : "opsi"}><b>{o.label}.</b> {o.teks}{o.skor !== null && ` · skor ${o.skor}`}</div>)}
+          {d.opsi.map((o) => <div key={o.label} className={o.benar ? "opsi benar" : "opsi"}><b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />{o.skor !== null && ` · skor ${o.skor}`}</div>)}
           <strong>Pembahasan</strong>
           <p>{d.pembahasan?.teks}</p>
           {d.pembahasan?.rujukan && <p className="muted">Rujukan: {d.pembahasan.rujukan}</p>}
