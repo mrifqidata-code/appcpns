@@ -129,8 +129,9 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
     <div className="cat">
       <header className="cat-atas">
         <div><div className="muted">{label}{soal ? ` · ${soal.sub_topik}` : ""}</div><div style={{ fontWeight: 600 }}>Soal {n} / {status.total}</div></div>
-        <div className="timer" role="timer" aria-label="Sisa waktu">{jam(sisa)}</div>
+        <div className={`timer${sisa <= 60 ? " genting" : sisa <= 600 ? " hampir" : ""}`} role="timer" aria-label="Sisa waktu">{jam(sisa)}</div>
       </header>
+      {sisa > 0 && sisa <= 600 && <p className="info-offline" role="status">Sisa waktu kurang dari {sisa <= 60 ? "1" : "10"} menit.</p>}
       {tertunda > 0 && <p className="info-offline" role="status">{tertunda} jawaban tersimpan di perangkat, menunggu koneksi.</p>}
       <main className="cat-isi">
         {!soal ? <p className="muted">Memuat soal…</p> : (

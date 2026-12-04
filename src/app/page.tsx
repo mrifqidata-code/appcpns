@@ -28,12 +28,14 @@ async function Isi() {
           {p.formasi_incaran}
         </p>
       ) : null}
-      <Link className="tombol utama" href="/latihan">Mulai latihan</Link>
-      <Link className="tombol utama" href="/tryout" style={{ marginTop: 10 }}>Tryout SKD</Link>
-      <Link className="tombol" href="/analitik" style={{ marginTop: 10 }}>Analitik</Link>
-      <Link className="tombol" href="/langganan" style={{ marginTop: 10 }}>Langganan</Link>
-      <Link className="tombol" href="/profil" style={{ marginTop: 10 }}>{p?.nama ? "Ubah target" : "Lengkapi profil"}</Link>
-      {peran.length > 0 && <Link className="tombol gelap" href="/admin" style={{ marginTop: 10 }}>Admin</Link>}
+      <nav className="kolom" aria-label="Menu utama">
+        <Link className="tombol utama" href="/latihan">Mulai latihan</Link>
+        <Link className="tombol" href="/tryout">Tryout SKD</Link>
+        <Link className="tombol" href="/analitik">Analitik</Link>
+        <Link className="tombol" href="/langganan">Langganan</Link>
+        <Link className="tombol" href="/profil">{p?.nama ? "Ubah target" : "Lengkapi profil"}</Link>
+        {peran.length > 0 && <Link className="tombol gelap" href="/admin">Admin</Link>}
+      </nav>
     </main>
   );
 }
