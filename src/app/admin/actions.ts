@@ -4,6 +4,7 @@ import { aktor, coba } from "@/lib/cms";
 import { rpc } from "@/lib/tryout";
 import { admin } from "@/lib/supabase/admin";
 import { barisSoal, parseCsv } from "@/lib/csv";
+import { validasiJenisFormasi } from "@/lib/profil";
 
 const teks = (f: FormData, k: string) => String(f.get(k) ?? "");
 const angka = (f: FormData, k: string) => (teks(f, k).trim() === "" ? null : Number(teks(f, k)));
@@ -161,4 +162,16 @@ export async function imporSoalAksi(f: FormData) {
   });
   const g = box.gagal.slice(0, 20).join("; ") + (box.gagal.length > 20 ? `; dan ${box.gagal.length - 20} lainnya` : "");
   redirect(`/admin/soal/impor?masuk=${box.masuk}&gagal=${box.gagal.length}${g ? `&rinci=${encodeURIComponent(g)}` : ""}`);
+}
+
+export async function tambahJenisFormasiAksi(f: FormData) {
+  await aktor("super_admin");
+  const kode = teks(f, "kode").trim(), nama = teks(f, "nama").trim();
+  await coba("/admin/konfigurasi", async () => {
+    const g = validasiJenisFormasi(kode, nama);
+    if (g) throw new Error(g);
+    const { error } = await admin().from("jenis_formasi").insert({ kode, nama });
+    if (error) throw new Error(error.code === "23505" ? "Kode itu sudah ada." : "Gagal menambah jenis formasi.");
+  });
+  redirect("/admin/konfigurasi?ok=Jenis+formasi+ditambah.+Buat+versi+konfigurasi+baru+untuk+mengisi+ambang+batasnya.");
 }

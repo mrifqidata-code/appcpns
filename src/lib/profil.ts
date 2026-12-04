@@ -24,3 +24,10 @@ export function validasiProfil(p: InputProfil, jenisValid: string[]): string | n
   if (!/^\d{4}-\d{2}-\d{2}$/.test(p.tanggal_ujian_target) || Number.isNaN(Date.parse(p.tanggal_ujian_target))) return "Tanggal ujian tidak valid.";
   return null;
 }
+
+// Mengembalikan pesan galat, atau null jika valid. Dipakai admin saat menambah jenis formasi.
+export function validasiJenisFormasi(kode: string, nama: string): string | null {
+  if (!/^[a-z][a-z0-9_]{1,30}$/.test(kode)) return "Kode: huruf kecil, angka, atau garis bawah (2 sampai 31 karakter), diawali huruf.";
+  if (nama.trim().length < 3 || nama.trim().length > 60) return "Nama harus 3 sampai 60 karakter.";
+  return null;
+}
