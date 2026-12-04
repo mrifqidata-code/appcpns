@@ -4,6 +4,7 @@ import { antrean, kirimAntrean } from "@/lib/antrean";
 import type { SoalCat, StatusCat } from "@/lib/tryout";
 import { muatHalaman, selesaiAksi, simpanAksi } from "../../actions";
 import TeksOpsi from "@/app/TeksOpsi";
+import { panahRadio, tabRadio } from "@/app/panahRadio";
 
 const PER_HAL = 10;
 const sekarang = () => Date.now();
@@ -23,6 +24,26 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   const mulaiSoal = useRef(0);
   const q = useRef<ReturnType<typeof antrean> | null>(null);
   const bergulir = useRef(false);
+  const dialog = useRef<HTMLDivElement>(null);
+
+  // Dialog konfirmasi: fokus masuk saat dibuka, Tab terkunci di dalam, Escape menutup, fokus kembali ke tombol pembuka.
+  useEffect(() => {
+    if (!konfirmasi) return;
+    const pembuka = document.activeElement as HTMLElement | null;
+    const tombol = () => Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+    tombol().at(-1)?.focus(); // "Kembali mengerjakan": pilihan yang aman
+    const tekan = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setKonfirmasi(false); return; }
+      if (e.key !== "Tab") return;
+      const t = tombol();
+      if (!t.length) return;
+      const pertama = t[0], terakhir = t[t.length - 1];
+      if (e.shiftKey && document.activeElement === pertama) { e.preventDefault(); terakhir.focus(); }
+      else if (!e.shiftKey && document.activeElement === terakhir) { e.preventDefault(); pertama.focus(); }
+    };
+    document.addEventListener("keydown", tekan);
+    return () => { document.removeEventListener("keydown", tekan); pembuka?.focus(); };
+  }, [konfirmasi]);
 
   const akhiri = useCallback(async () => {
     if (selesai) return;
@@ -116,9 +137,9 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
           <>
             <div className="soal">{soal.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
             {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
-            <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
-              {soal.opsi.map((o) => (
-                <button key={o.id} role="radio" aria-checked={pilihan[soal.soal_id] === o.id} className={pilihan[soal.soal_id] === o.id ? "opsi dipilih" : "opsi"} onClick={() => pilih(o.id)}>
+            <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban" onKeyDown={panahRadio}>
+              {soal.opsi.map((o, x) => (
+                <button key={o.id} role="radio" aria-checked={pilihan[soal.soal_id] === o.id} tabIndex={tabRadio(pilihan[soal.soal_id] === o.id, !!pilihan[soal.soal_id], x)} className={pilihan[soal.soal_id] === o.id ? "opsi dipilih" : "opsi"} onClick={() => pilih(o.id)}>
                   <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />
                 </button>
               ))}
@@ -138,14 +159,14 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
                 className={`nomor ${ragu.has(k) ? "n-ragu" : dijawab.has(k) ? "n-jawab" : ""} ${k === n ? "n-aktif" : ""}`} onClick={() => pergi(k)}>{k}</button>
             ))}
           </div>
-          <div className="muted" style={{ display: "flex", gap: 14 }}><span>Hijau: dijawab</span><span>Kuning: ragu</span><span>Abu: belum</span></div>
+          <div className="muted" style={{ display: "flex", gap: 14 }}><span>✓ Hijau: dijawab</span><span>? Kuning: ragu</span><span>Abu: belum</span></div>
         </section>
       </main>
       <footer className="cat-bawah">
         <button className="tombol gelap" disabled={selesai} onClick={() => setKonfirmasi(true)}>Selesai tryout</button>
       </footer>
       {konfirmasi && (
-        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="judul-selesai">
+        <div className="modal" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="judul-selesai">
           <div className="kartu">
             <h2 id="judul-selesai">Akhiri tryout?</h2>
             <p>{status.total - dijawab.size} soal belum dijawab. Setelah diakhiri, jawaban tidak bisa diubah.</p>

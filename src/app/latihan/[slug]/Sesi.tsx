@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { detikKeReset, formatSisa } from "@/lib/waktu";
 import { jawabAksi, laporSoal, muatSoal, pembahasanAksi, type HasilJawab, type HasilPembahasan } from "./actions";
 import TeksOpsi from "@/app/TeksOpsi";
+import { panahRadio, tabRadio } from "@/app/panahRadio";
 
 type Opsi = { id: string; label: string; teks: string };
 type Soal = { soal_id: string; teks: string; gambar_url: string | null; opsi: Opsi[] };
@@ -75,9 +76,9 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       </div>
       <div className="soal">{soal.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
       {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
-      <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
-        {soal.opsi.map((o) => (
-          <button key={o.id} className={kelas(o)} role="radio" aria-checked={pilih === o.id} disabled={!!hasil || menunggu} onClick={() => jawab(o.id)}>
+      <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban" onKeyDown={panahRadio}>
+        {soal.opsi.map((o, x) => (
+          <button key={o.id} className={kelas(o)} role="radio" aria-checked={pilih === o.id} tabIndex={tabRadio(pilih === o.id, !!pilih, x)} disabled={!!hasil || menunggu} onClick={() => jawab(o.id)}>
             <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />
             {hasil?.kunci.skor && <span className="skor"> · skor {hasil.kunci.skor[o.id]}</span>}
           </button>
