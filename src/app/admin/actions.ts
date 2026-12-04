@@ -82,3 +82,22 @@ export async function simpanKonfigurasiAksi(f: FormData) {
   });
   redirect(aksi === "aktifkan" ? "/admin/konfigurasi?ok=aktif" : `${kembali}?ok=tersimpan`);
 }
+
+export async function buatPaketAksi(f: FormData) {
+  const { uid } = await aktor("editor_konten");
+  const box = { id: "" };
+  await coba("/admin/paket", async () => { box.id = await rpc<string>("cms_buat_paket", { uid, p_nama: teks(f, "nama"), p_min_tier: teks(f, "min_tier") }); });
+  redirect(`/admin/paket/${box.id}`);
+}
+
+export async function simpanPaketAksi(f: FormData) {
+  const { uid } = await aktor("editor_konten");
+  const id = teks(f, "id");
+  const buka = teks(f, "jadwal_buka");
+  const tutup = teks(f, "jadwal_tutup");
+  await coba(`/admin/paket/${id}`, async () => {
+    // input diisi dalam WIB
+    await rpc("cms_simpan_paket", { uid, p_id: id, p_nama: teks(f, "nama"), p_min_tier: teks(f, "min_tier"), p_buka: buka ? `${buka}:00+07:00` : null, p_tutup: tutup ? `${tutup}:00+07:00` : null, p_status: teks(f, "aksi") });
+  });
+  redirect(`/admin/paket/${id}?ok=tersimpan`);
+}

@@ -32,3 +32,8 @@ export type DetailKonfigurasi = {
   ambang: { jenis_formasi: string; subtes_kode: string; nilai: number }[];
   formasi: { kode: string; nama: string }[];
 };
+export type RingkasPaket = { id: string; nama: string; min_tier: string; status: string; jumlah_soal: number; sesuai: boolean };
+export type DetailPaket = {
+  id: string; nama: string; min_tier: string; status: string; jadwal_buka: string | null; jadwal_tutup: string | null; sesuai: boolean;
+  komposisi: { subtes: string; ada: number; target: number }[];
+};
