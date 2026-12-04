@@ -18,13 +18,13 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
     <main>
       <p className="muted">Hasil {h.paket} #{h.attempt_ke}</p>
       <h1>{h.total} <span className="muted" style={{ fontSize: 14, fontWeight: 400 }}>poin</span></h1>
-      <p style={{ color: h.lulus ? "#047857" : "#7F1D1D", fontWeight: 600 }}>{h.lulus ? "Lolos ambang batas semua subtes" : `Belum lolos ${belum.join(", ")}`}</p>
+      <p style={{ color: h.lulus ? "var(--sukses)" : "var(--bahaya)", fontWeight: 600 }}>{h.lulus ? "Lolos ambang batas semua subtes" : `Belum lolos ${belum.join(", ")}`}</p>
       <div className="kartu">
         {subtes.map(([kode, s]) => (
           <div key={kode} className="kolom" style={{ gap: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <strong>{kode}</strong>
-              <span style={{ color: s.lulus ? "#047857" : "#B91C1C", fontWeight: 600 }}>
+              <span style={{ color: s.lulus ? "var(--sukses)" : "var(--bahaya)", fontWeight: 600 }}>
                 {s.skor}{s.ambang !== null ? ` · batas ${s.ambang}` : ""} · {s.lulus ? "aman" : `kurang ${(s.ambang ?? 0) - s.skor}`}
               </span>
             </div>
