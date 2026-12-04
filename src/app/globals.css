@@ -64,3 +64,4 @@ textarea { min-height: 96px; padding: 12px 14px; border: 1.5px solid #64748B; bo
 :focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
 .cat-atas, .cat-bawah { scroll-margin: 80px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .tombol:active, .opsi:active, .nomor:active, .baris:active { transform: none !important; } }
+input:not([type=checkbox]):not([type=radio]):not([type=file]), select { width: 100%; min-width: 0; }
