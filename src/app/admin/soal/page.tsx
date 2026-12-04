@@ -20,6 +20,7 @@ async function Isi({ searchParams }: PageProps<"/admin/soal">) {
         {STATUS.map((s) => <Link key={s} href={`/admin/soal?status=${s}`}>{s}</Link>)}
       </nav>
       {(superAdmin || peran.includes("editor_konten")) && <Link className="tombol utama" href="/admin/soal/baru">Soal baru</Link>}
+      {(superAdmin || peran.includes("editor_konten")) && <Link className="tombol" href="/admin/soal/impor">Impor dari CSV</Link>}
       {(superAdmin || peran.includes("editor_konten")) && st === "draf" && daftar.length > 0 && (
         <form action={ajukanSemuaAksi}><button className="tombol">Ajukan semua draf yang lengkap ke review</button></form>
       )}

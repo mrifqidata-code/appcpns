@@ -15,7 +15,7 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise
   return data as T;
 }
 
-export type SoalUlasan = { nomor: number; soal_id: string; teks: string; subtes: string; sub_topik: string; opsi: { id: string; label: string; teks: string }[]; jawaban: string | null; kunci: { opsi_id?: string; skor?: Record<string, number> }; ada_pembahasan: boolean };
+export type SoalUlasan = { nomor: number; soal_id: string; teks: string; gambar_url: string | null; subtes: string; sub_topik: string; opsi: { id: string; label: string; teks: string }[]; jawaban: string | null; kunci: { opsi_id?: string; skor?: Record<string, number> }; ada_pembahasan: boolean };
 export type Ulasan = { status: "ok" | "berjalan"; gratis: boolean; sisa_jatah: number | null; soal: SoalUlasan[] };
 export type Pembahasan = { status: "ok" | "terkunci" | "tidak_ada" | "belum_boleh"; teks?: string; rujukan?: string; cuplikan?: string };
 export type Analitik = { status: "terkunci" } | { status: "ok"; tren: { attempt_id: string; paket: string; ke: number; total: number; twk: number; tiu: number; tkp: number; lulus: boolean }[]; sub_topik: { nama: string; subtes: string; jumlah: number; persen: number }[] };

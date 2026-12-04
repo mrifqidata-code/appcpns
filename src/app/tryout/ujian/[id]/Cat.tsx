@@ -114,6 +114,7 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
         {!soal ? <p className="muted">Memuat soal…</p> : (
           <>
             <div className="soal">{soal.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
+            {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
             <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
               {soal.opsi.map((o) => (
                 <button key={o.id} role="radio" aria-checked={pilihan[soal.soal_id] === o.id} className={pilihan[soal.soal_id] === o.id ? "opsi dipilih" : "opsi"} onClick={() => pilih(o.id)}>

@@ -20,7 +20,7 @@ export async function coba(kembali: string, fn: () => Promise<void>) {
 }
 
 export type DetailSoal = {
-  id: string; status: string; versi: number; teks: string; kesulitan: number; sumber: string | null; sub_topik_id: string; subtes: string; sub_topik: string; milikku: boolean;
+  id: string; status: string; versi: number; teks: string; gambar_url: string | null; kesulitan: number; sumber: string | null; sub_topik_id: string; subtes: string; sub_topik: string; milikku: boolean;
   opsi: { label: string; teks: string; benar: boolean; skor: number | null }[];
   pembahasan: { teks: string; rujukan: string | null } | null;
   review: { tahap: number; versi: number; keputusan: string; catatan: string | null; saya: boolean }[];

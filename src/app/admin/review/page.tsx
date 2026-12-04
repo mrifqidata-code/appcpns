@@ -32,6 +32,7 @@ async function Isi({ searchParams }: PageProps<"/admin/review">) {
             <div key={s.id} className="kartu">
               <label><input type="checkbox" name="id" value={s.id} /> <span className="muted">Tahap {s.tahap} · {s.subtes} · {s.sub_topik}</span></label>
               <div>{d.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
+              {d.gambar_url && <img src={d.gambar_url} alt="Gambar soal" className="gambar-soal" />}
               <ul>
                 {d.opsi.map((o) => <li key={o.label}><b>{o.label}.</b> {o.teks}{o.benar ? " ✔ kunci" : ""}{o.skor !== null ? ` · skor ${o.skor}` : ""}</li>)}
               </ul>

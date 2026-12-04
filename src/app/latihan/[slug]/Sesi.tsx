@@ -73,6 +73,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
         Soal {i + 1} dari {antre.length}{sisa !== null ? ` · sisa kuota hari ini: ${sisa}` : ""}
       </div>
       <div className="soal">{soal.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
+      {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
       <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban">
         {soal.opsi.map((o) => (
           <button key={o.id} className={kelas(o)} role="radio" aria-checked={pilih === o.id} disabled={!!hasil || menunggu} onClick={() => jawab(o.id)}>

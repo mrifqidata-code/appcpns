@@ -2,6 +2,8 @@
 import { redirect } from "next/navigation";
 import { aktor, coba } from "@/lib/cms";
 import { rpc } from "@/lib/tryout";
+import { admin } from "@/lib/supabase/admin";
+import { barisSoal, parseCsv } from "@/lib/csv";
 
 const teks = (f: FormData, k: string) => String(f.get(k) ?? "");
 const angka = (f: FormData, k: string) => (teks(f, k).trim() === "" ? null : Number(teks(f, k)));
@@ -100,4 +102,63 @@ export async function simpanPaketAksi(f: FormData) {
     await rpc("cms_simpan_paket", { uid, p_id: id, p_nama: teks(f, "nama"), p_min_tier: teks(f, "min_tier"), p_buka: buka ? `${buka}:00+07:00` : null, p_tutup: tutup ? `${tutup}:00+07:00` : null, p_status: teks(f, "aksi") });
   });
   redirect(`/admin/paket/${id}?ok=tersimpan`);
+}
+
+const MAKS_GAMBAR = 2 * 1024 * 1024;
+// Jenis gambar ditentukan dari isi file (bukan dari nama atau tipe kiriman klien). SVG sengaja tidak diizinkan.
+function jenisGambar(b: Uint8Array): { ext: string; type: string } | null {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { ext: "png", type: "image/png" };
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  if (String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return { ext: "webp", type: "image/webp" };
+  return null;
+}
+
+export async function unggahGambarAksi(f: FormData) {
+  const { uid } = await aktor("editor_konten");
+  const id = teks(f, "id");
+  const kembali = `/admin/soal/${id}`;
+  const file = f.get("gambar");
+  await coba(kembali, async () => {
+    if (!(file instanceof File) || file.size === 0) throw new Error("Pilih file gambar dulu.");
+    if (file.size > MAKS_GAMBAR) throw new Error("Gambar lebih dari 2 MB.");
+    const isi = new Uint8Array(await file.arrayBuffer());
+    const jenis = jenisGambar(isi);
+    if (!jenis) throw new Error("Format harus PNG, JPG, atau WebP.");
+    const path = `${id}/${crypto.randomUUID()}.${jenis.ext}`;
+    const db = admin();
+    const { error } = await db.storage.from("soal-gambar").upload(path, isi, { contentType: jenis.type });
+    if (error) throw new Error("Unggah gagal. Pastikan wadah soal-gambar sudah dibuat di Supabase.");
+    try {
+      // shortcut: file gambar lama tidak dihapus dari wadah, hapus manual bila wadah mulai penuh.
+      await rpc("cms_set_gambar", { uid, p_soal: id, p_url: db.storage.from("soal-gambar").getPublicUrl(path).data.publicUrl });
+    } catch (e) {
+      await db.storage.from("soal-gambar").remove([path]);
+      throw e;
+    }
+  });
+  redirect(`${kembali}?ok=gambar`);
+}
+
+export async function hapusGambarAksi(f: FormData) {
+  const { uid } = await aktor("editor_konten");
+  const id = teks(f, "id");
+  await coba(`/admin/soal/${id}`, async () => { await rpc("cms_set_gambar", { uid, p_soal: id, p_url: "" }); });
+  redirect(`/admin/soal/${id}?ok=gambar`);
+}
+
+export async function imporSoalAksi(f: FormData) {
+  const { uid } = await aktor("editor_konten");
+  const file = f.get("csv");
+  const box = { masuk: 0, gagal: [] as string[] };
+  await coba("/admin/soal/impor", async () => {
+    if (!(file instanceof File) || file.size === 0) throw new Error("Pilih file CSV dulu.");
+    if (file.size > MAKS_GAMBAR) throw new Error("File CSV lebih dari 2 MB.");
+    const { baris, galat } = barisSoal(parseCsv(await file.text()));
+    if (galat) throw new Error(galat);
+    const hasil = await rpc<{ baris: number; ok: boolean; galat?: string }[]>("cms_impor_soal", { uid, p_baris: baris });
+    box.masuk = hasil.filter((h) => h.ok).length;
+    box.gagal = hasil.filter((h) => !h.ok).map((h) => `baris ${h.baris + 1}: ${h.galat}`); // +1: baris 1 adalah judul kolom
+  });
+  const g = box.gagal.slice(0, 20).join("; ") + (box.gagal.length > 20 ? `; dan ${box.gagal.length - 20} lainnya` : "");
+  redirect(`/admin/soal/impor?masuk=${box.masuk}&gagal=${box.gagal.length}${g ? `&rinci=${encodeURIComponent(g)}` : ""}`);
 }

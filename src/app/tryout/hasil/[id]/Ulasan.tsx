@@ -17,6 +17,7 @@ function Butir({ s, kunciAda }: { s: SoalUlasan; kunciAda: boolean }) {
       </summary>
       <div className="kolom" style={{ marginTop: 10 }}>
         <div className="soal">{s.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
+        {s.gambar_url && <img src={s.gambar_url} alt="Gambar soal" className="gambar-soal" />}
         {s.opsi.map((o) => (
           <div key={o.id} className={kelas(o.id)}>
             <b>{o.label}.</b> {o.teks}{s.kunci.skor && <span className="skor"> · skor {s.kunci.skor[o.id]}</span>}

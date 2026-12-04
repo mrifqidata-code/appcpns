@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { admin } from "@/lib/supabase/admin";
 import { aktor, type DetailSoal } from "@/lib/cms";
 import { rpc } from "@/lib/tryout";
-import { reviewAksi, simpanSoalAksi, tinjauLaporanAksi } from "../../actions";
+import { hapusGambarAksi, reviewAksi, simpanSoalAksi, tinjauLaporanAksi, unggahGambarAksi } from "../../actions";
 
 const L = ["A", "B", "C", "D", "E"];
 
@@ -58,12 +58,26 @@ async function Isi({ params, searchParams }: PageProps<"/admin/soal/[id]">) {
         <div className="kartu">
           <span className="muted">{d.subtes} · {d.sub_topik}</span>
           <div className="soal">{d.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
+          {d.gambar_url && <img src={d.gambar_url} alt="Gambar soal" className="gambar-soal" />}
           {d.opsi.map((o) => <div key={o.label} className={o.benar ? "opsi benar" : "opsi"}><b>{o.label}.</b> {o.teks}{o.skor !== null && ` · skor ${o.skor}`}</div>)}
           <strong>Pembahasan</strong>
           <p>{d.pembahasan?.teks}</p>
           {d.pembahasan?.rujukan && <p className="muted">Rujukan: {d.pembahasan.rujukan}</p>}
           {d.review.length > 0 && <><strong>Riwayat review</strong>{d.review.map((r, i) => <p key={i} className="muted">v{r.versi} tahap {r.tahap}: {r.keputusan}{r.catatan ? `, ${r.catatan}` : ""}</p>)}</>}
         </div>
+      )}
+      {d && bisaEdit && (
+        <section className="kartu">
+          <strong>Gambar soal</strong>
+          {d.gambar_url ? <img src={d.gambar_url} alt="Gambar soal" className="gambar-soal" /> : <span className="muted">Belum ada gambar.</span>}
+          <form action={unggahGambarAksi} className="kolom">
+            <input type="hidden" name="id" value={d.id} />
+            <label htmlFor="gambar">Unggah gambar (PNG, JPG, atau WebP, maks 2 MB)</label>
+            <input id="gambar" name="gambar" type="file" accept="image/png,image/jpeg,image/webp" required />
+            <button className="tombol">Unggah</button>
+          </form>
+          {d.gambar_url && <form action={hapusGambarAksi}><input type="hidden" name="id" value={d.id} /><button className="tombol bahaya">Hapus gambar</button></form>}
+        </section>
       )}
       {bisaReview && (
         <form action={reviewAksi} className="kolom">
