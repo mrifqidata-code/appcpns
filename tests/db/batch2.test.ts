@@ -38,4 +38,9 @@ describe("batch soal 2 (SQL penulis-ai)", () => {
     const r = await db2.query<{ n: number; p: number }>(`select count(*)::int n, count(distinct penulis_id)::int p from soal where status = 'draf'`);
     expect(r.rows[0]).toEqual({ n: 110, p: 1 });
   });
+  it("SQL gagal dengan pesan jelas bila ada baris yang tidak bisa masuk (bukan diam-diam kosong)", async () => {
+    const db3 = await dbBaru();
+    await db3.exec(`update sub_topik set slug = slug || '-x' where slug = 'pilar-negara'`);
+    await expect(db3.exec(readFileSync("supabase/seed/soal-batch-2.sql", "utf8"))).rejects.toThrow(/impor gagal, baris .*sub_topik_tidak_ada/);
+  });
 });
