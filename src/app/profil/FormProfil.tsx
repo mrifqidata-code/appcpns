@@ -14,6 +14,7 @@ export default function FormProfil({ awal, jenis }: { awal: Awal; jenis: { kode:
       <select id="jenis_formasi" name="jenis_formasi" defaultValue={awal.jenis_formasi}>
         {jenis.map((j) => <option key={j.kode} value={j.kode}>{j.nama}</option>)}
       </select>
+      {jenis.length === 0 && <p role="alert" className="galat">Daftar jenis formasi belum terisi. Hubungi admin.</p>}
       <label htmlFor="jenjang">Jenjang pendidikan</label>
       <select id="jenjang" name="jenjang" defaultValue={awal.jenjang || "D4/S1"}>
         {["SMA/SMK", "D3", "D4/S1", "S2"].map((j) => <option key={j}>{j}</option>)}
