@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { rpc, type Langganan } from "@/lib/tryout";
+import { rpc, type Langganan, type Transaksi } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import { bayarAksi } from "./actions";
 
@@ -10,6 +10,9 @@ const MANFAAT = {
   premium: ["Latihan soal tanpa batas harian", "Pembahasan lengkap semua soal", "Tryout paket Premium, bisa diulang"],
   pro: ["Semua fitur Premium", "Tryout paket Pro", "Analitik: tren skor dan sub-topik terlemah"],
 } as const;
+
+const STATUS_TRX: Record<string, string> = { menunggu: "Menunggu pembayaran", berhasil: "Berhasil", gagal: "Gagal", kedaluwarsa: "Kedaluwarsa", refund: "Dikembalikan" };
+const wib = (t: string) => new Date(t).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
 
 const PESAN: Record<string, string> = {
   pembayaran_belum_dikonfigurasi: "Pembayaran belum aktif. Coba lagi nanti.",
@@ -21,7 +24,10 @@ async function Isi({ searchParams }: PageProps<"/langganan">) {
   const { status, galat } = await searchParams;
   const user = await penggunaSaatIni();
   if (!user) redirect("/masuk");
-  const l = await rpc<Langganan>("daftar_langganan", { uid: user.id });
+  const [l, trx] = await Promise.all([
+    rpc<Langganan>("daftar_langganan", { uid: user.id }),
+    rpc<Transaksi[]>("riwayat_transaksi", { uid: user.id, n: 10 }),
+  ]);
   return (
     <main>
       <h1>Paket</h1>
@@ -45,6 +51,17 @@ async function Isi({ searchParams }: PageProps<"/langganan">) {
           {l.tier === t && <p className="muted">Paket kamu sekarang. Beli lagi untuk memperpanjang.</p>}
         </section>
       ))}
+      {trx.length > 0 && (
+        <section className="kolom">
+          <h2>Riwayat pembayaran</h2>
+          {trx.map((t) => (
+            <div key={t.id} className="baris" style={{ flexDirection: "column", alignItems: "flex-start", justifyContent: "center", padding: "10px 14px" }}>
+              <strong style={{ textTransform: "capitalize" }}>{t.tier} · {t.durasi === "bulan" ? `${t.durasi_hari ?? 30} hari` : "Sampai musim SKD"} · {rupiah(t.nominal)}</strong>
+              <span className="muted">{STATUS_TRX[t.status]} · {wib(t.dibayar ?? t.dibuat)}{t.metode ? ` · ${t.metode}` : ""}</span>
+            </div>
+          ))}
+        </section>
+      )}
       <Link className="tombol" href="/">Kembali</Link>
     </main>
   );

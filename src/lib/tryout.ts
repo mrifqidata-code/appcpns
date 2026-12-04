@@ -19,4 +19,5 @@ export type SoalUlasan = { nomor: number; soal_id: string; teks: string; subtes:
 export type Ulasan = { status: "ok" | "berjalan"; gratis: boolean; sisa_jatah: number | null; soal: SoalUlasan[] };
 export type Pembahasan = { status: "ok" | "terkunci" | "tidak_ada" | "belum_boleh"; teks?: string; rujukan?: string; cuplikan?: string };
 export type Analitik = { status: "terkunci" } | { status: "ok"; tren: { attempt_id: string; paket: string; ke: number; total: number; twk: number; tiu: number; tkp: number; lulus: boolean }[]; sub_topik: { nama: string; subtes: string; jumlah: number; persen: number }[] };
+export type Transaksi = { id: string; tier: "premium" | "pro"; durasi: "bulan" | "musim"; durasi_hari: number | null; nominal: number; metode: string | null; dibuat: string; dibayar: string | null; status: "menunggu" | "berhasil" | "gagal" | "kedaluwarsa" | "refund" };
 export type Langganan = { tier: "gratis" | "premium" | "pro"; berakhir: string | null; paket: { id: string; tier: "premium" | "pro"; durasi: "bulan" | "musim"; durasi_hari: number | null; berakhir_pada: string | null; harga: number }[] };

@@ -86,3 +86,15 @@ describe("webhook pembayaran", () => {
     expect(await tierDari(u)).toBe("pro");
   });
 });
+
+describe("riwayat transaksi", () => {
+  it("hanya milik pengguna, terbaru dulu, menunggu lewat sehari tampil kedaluwarsa", async () => {
+    const a = await user(db); const b = await user(db);
+    const pk = (await db.query<{ id: string }>(`select id from paket_langganan where aktif limit 1`)).rows[0].id;
+    await db.query(`insert into transaksi (user_id, paket_id, gateway, gateway_ref, nominal, status, created_at) values
+      ($1,$3,'x','r1',100,'berhasil', now() - interval '3 days'), ($1,$3,'x','r2',100,'menunggu', now() - interval '2 days'), ($1,$3,'x','r3',100,'menunggu', now()), ($2,$3,'x','r4',100,'berhasil', now())`, [a, b, pk]);
+    const r = (await db.query<{ r: { status: string }[] }>(`select riwayat_transaksi($1) r`, [a])).rows[0].r;
+    expect(r.map((x) => x.status)).toEqual(["menunggu", "kedaluwarsa", "berhasil"]);
+    expect((await db.query<{ r: unknown[] }>(`select riwayat_transaksi($1,2) r`, [a])).rows[0].r).toHaveLength(2);
+  });
+});
