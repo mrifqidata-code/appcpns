@@ -171,7 +171,8 @@ export async function tambahJenisFormasiAksi(f: FormData) {
     const g = validasiJenisFormasi(kode, nama);
     if (g) throw new Error(g);
     const { error } = await admin().from("jenis_formasi").insert({ kode, nama });
-    if (error) throw new Error(error.code === "23505" ? "Kode itu sudah ada." : "Gagal menambah jenis formasi.");
+    if (error) console.error("tambah jenis_formasi gagal:", error.code, error.message);
+    if (error) throw new Error(error.code === "23505" ? "Kode itu sudah ada." : `Gagal menambah jenis formasi (${error.code ?? "?"}: ${error.message}).`);
   });
   redirect("/admin/konfigurasi?ok=Jenis+formasi+ditambah.+Buat+versi+konfigurasi+baru+untuk+mengisi+ambang+batasnya.");
 }
