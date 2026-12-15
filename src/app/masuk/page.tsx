@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { penggunaSaatIni } from "@/lib/supabase/server";
+import HeaderHalaman from "@/app/HeaderHalaman";
 import FormMasuk from "./FormMasuk";
 import { masukGoogle } from "./actions";
 
@@ -9,8 +10,8 @@ async function Isi({ searchParams }: PageProps<"/masuk">) {
   const { galat } = await searchParams;
   return (
     <main>
-      <h1>Masuk ke KisiCPNS</h1>
-      {galat && <p role="alert" className="galat">Gagal masuk. Coba lagi.</p>}
+      <HeaderHalaman judul="Masuk ke KisiCPNS" />
+      {galat && <p role="alert" className="galat" style={{ marginBottom: 12 }}>Gagal masuk. Coba lagi.</p>}
       <FormMasuk google={masukGoogle} />
     </main>
   );

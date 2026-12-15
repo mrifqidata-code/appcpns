@@ -1,9 +1,11 @@
+import HeaderHalaman from "@/app/HeaderHalaman";
+
 export const metadata = { title: "Kebijakan Privasi · KisiCPNS" };
 
 export default function Privasi() {
   return (
     <main>
-      <h1>Kebijakan Privasi</h1>
+      <HeaderHalaman judul="Kebijakan Privasi" />
       <p className="muted">Berlaku sejak 4 Desember 2026.</p>
 
       <h2>Data yang kami simpan</h2>

@@ -9,6 +9,8 @@ import { panahRadio, tabRadio } from "@/app/panahRadio";
 const PER_HAL = 10;
 const sekarang = () => Date.now();
 const jam = (d: number) => `${String(Math.floor(d / 3600)).padStart(2, "0")}:${String(Math.floor((d % 3600) / 60)).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`;
+const isNextRedirect = (e: unknown) =>
+  Boolean(e && typeof e === "object" && "digest" in e && String((e as { digest?: unknown }).digest).startsWith("NEXT_REDIRECT"));
 
 export default function Cat({ attemptId, status, halaman1 }: { attemptId: string; status: StatusCat; halaman1: SoalCat[] }) {
   const [hal, setHal] = useState<Record<number, SoalCat[]>>({ 1: halaman1 });
@@ -19,6 +21,8 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   const [tertunda, setTertunda] = useState(0);
   const [konfirmasi, setKonfirmasi] = useState(false);
   const [selesai, setSelesai] = useState(false);
+  const [galatAkhiri, setGalatAkhiri] = useState<string | null>(null);
+  const [galatMuat, setGalatMuat] = useState<string | null>(null);
   const [sisa, setSisa] = useState(status.sisa_detik);
   const dasar = useRef({ sisa: status.sisa_detik, t: 0 });
   const mulaiSoal = useRef(0);
@@ -48,7 +52,14 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   const akhiri = useCallback(async () => {
     if (selesai) return;
     setSelesai(true);
-    await selesaiAksi(attemptId);
+    setGalatAkhiri(null);
+    try {
+      await selesaiAksi(attemptId);
+    } catch (e) {
+      if (isNextRedirect(e)) throw e;
+      setSelesai(false);
+      setGalatAkhiri("Gagal mengakhiri tryout. Periksa koneksi lalu coba lagi.");
+    }
   }, [attemptId, selesai]);
 
   // Timer: server memberi sisa waktu, jam perangkat hanya dipakai untuk selisih (mengubah jam HP tidak menambah waktu).
@@ -87,12 +98,18 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
     return () => { clearInterval(id); window.removeEventListener("online", kirim); };
   }, [kirim]);
 
-  const muat = useCallback(async (h: number) => {
-    if (hal[h] || h < 1 || h > Math.ceil(status.total / PER_HAL)) return;
-    const r = await muatHalaman(attemptId, h);
-    if (r.status !== "ok") { await akhiri(); return; }
-    setHal((x) => ({ ...x, [h]: r.soal ?? [] }));
-    setPilihan((x) => ({ ...x, ...Object.fromEntries((r.soal ?? []).map((s) => [s.soal_id, x[s.soal_id] ?? s.opsi_id])) }));
+  const muat = useCallback(async (h: number, paksa = false) => {
+    if ((!paksa && hal[h]) || h < 1 || h > Math.ceil(status.total / PER_HAL)) return;
+    setGalatMuat(null);
+    try {
+      const r = await muatHalaman(attemptId, h);
+      if (r.status !== "ok") { await akhiri(); return; }
+      setHal((x) => ({ ...x, [h]: r.soal ?? [] }));
+      setPilihan((x) => ({ ...x, ...Object.fromEntries((r.soal ?? []).map((s) => [s.soal_id, x[s.soal_id] ?? s.opsi_id])) }));
+    } catch (e) {
+      if (isNextRedirect(e)) throw e;
+      setGalatMuat("Gagal memuat soal. Periksa koneksi lalu coba lagi.");
+    }
   }, [attemptId, hal, status.total, akhiri]);
 
   const halAktif = Math.ceil(n / PER_HAL);
@@ -124,56 +141,92 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   };
 
   const label = status.subtes.find((s) => n >= s.dari && n <= s.sampai)?.kode ?? "";
+  const belumDijawab = status.total - dijawab.size;
 
   return (
     <div className="cat">
       <header className="cat-atas">
-        <div><div className="muted">{label}{soal ? ` · ${soal.sub_topik}` : ""}</div><div style={{ fontWeight: 600 }}>Soal {n} / {status.total}</div></div>
+        <div>
+          <div className="muted">{label}{soal ? ` · ${soal.sub_topik}` : ""}</div>
+          <div style={{ fontWeight: 600 }}>Soal {n} / {status.total}</div>
+        </div>
         <div className={`timer${sisa <= 60 ? " genting" : sisa <= 600 ? " hampir" : ""}`} role="timer" aria-label="Sisa waktu">{jam(sisa)}</div>
       </header>
       {sisa > 0 && sisa <= 600 && <p className="info-offline" role="status">Sisa waktu kurang dari {sisa <= 60 ? "1" : "10"} menit.</p>}
       {tertunda > 0 && <p className="info-offline" role="status">{tertunda} jawaban tersimpan di perangkat, menunggu koneksi.</p>}
+      {galatAkhiri && !konfirmasi && <p className="info-offline" role="alert">{galatAkhiri}</p>}
+
       <main className="cat-isi">
-        {!soal ? <p className="muted">Memuat soal…</p> : (
-          <>
-            <div className="soal">{soal.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
-            {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
-            <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban" onKeyDown={panahRadio}>
-              {soal.opsi.map((o, x) => (
-                <button key={o.id} role="radio" aria-checked={pilihan[soal.soal_id] === o.id} tabIndex={tabRadio(pilihan[soal.soal_id] === o.id, !!pilihan[soal.soal_id], x)} className={pilihan[soal.soal_id] === o.id ? "opsi dipilih" : "opsi"} onClick={() => pilih(o.id)}>
-                  <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />
-                </button>
+        <div className="cat-soal">
+          {!soal ? (
+            <div className="kartu">
+              {galatMuat ? (
+                <>
+                  <p role="alert" className="galat">{galatMuat}</p>
+                  <button className="tombol utama" type="button" onClick={() => void muat(halAktif, true)}>Coba muat ulang</button>
+                </>
+              ) : (
+                <p className="muted">Memuat soal…</p>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="soal">{soal.teks.split("\n").map((b, i) => <p key={i}>{b}</p>)}</div>
+              {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
+              <div className="kolom" role="radiogroup" aria-label="Pilihan jawaban" onKeyDown={panahRadio}>
+                {soal.opsi.map((o, x) => (
+                  <button key={o.id} role="radio" aria-checked={pilihan[soal.soal_id] === o.id} tabIndex={tabRadio(pilihan[soal.soal_id] === o.id, !!pilihan[soal.soal_id], x)} className={pilihan[soal.soal_id] === o.id ? "opsi dipilih" : "opsi"} onClick={() => pilih(o.id)}>
+                    <b>{o.label}.</b> <TeksOpsi teks={o.teks} label={o.label} />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <div className="nav3">
+            <button className="tombol" disabled={n === 1} onClick={() => pergi(n - 1)}>Sebelumnya</button>
+            <button className={ragu.has(n) ? "tombol ragu aktif" : "tombol ragu"} aria-pressed={ragu.has(n)} onClick={toggleRagu}>Ragu-ragu</button>
+            <button className="tombol utama" disabled={n === status.total} onClick={() => pergi(n + 1)}>Berikutnya</button>
+          </div>
+        </div>
+
+        <aside className="cat-panel">
+          <section className="kartu" aria-label="Daftar soal">
+            <div className="baris-aksi">
+              <strong>Daftar soal 1-{status.total}</strong>
+              <span className="muted">{dijawab.size}/{status.total} dijawab</span>
+            </div>
+            <div className="grid-nomor">
+              {Array.from({ length: status.total }, (_, i) => i + 1).map((k) => (
+                <button key={k} aria-label={`Soal ${k}${ragu.has(k) ? ", ragu-ragu" : dijawab.has(k) ? ", dijawab" : ", belum dijawab"}`} aria-current={k === n}
+                  className={`nomor ${ragu.has(k) ? "n-ragu" : dijawab.has(k) ? "n-jawab" : ""} ${k === n ? "n-aktif" : ""}`} onClick={() => pergi(k)}>{k}</button>
               ))}
             </div>
-          </>
-        )}
-        <div className="nav3">
-          <button className="tombol" disabled={n === 1} onClick={() => pergi(n - 1)}>Sebelumnya</button>
-          <button className={ragu.has(n) ? "tombol ragu aktif" : "tombol ragu"} aria-pressed={ragu.has(n)} onClick={toggleRagu}>Ragu-ragu</button>
-          <button className="tombol utama" disabled={n === status.total} onClick={() => pergi(n + 1)}>Berikutnya</button>
-        </div>
-        <section className="kartu" aria-label="Daftar soal">
-          <strong>Daftar soal 1-{status.total}</strong>
-          <div className="grid-nomor">
-            {Array.from({ length: status.total }, (_, i) => i + 1).map((k) => (
-              <button key={k} aria-label={`Soal ${k}${ragu.has(k) ? ", ragu-ragu" : dijawab.has(k) ? ", dijawab" : ", belum dijawab"}`} aria-current={k === n}
-                className={`nomor ${ragu.has(k) ? "n-ragu" : dijawab.has(k) ? "n-jawab" : ""} ${k === n ? "n-aktif" : ""}`} onClick={() => pergi(k)}>{k}</button>
-            ))}
-          </div>
-          <div className="muted" style={{ display: "flex", gap: 14 }}><span>✓ Hijau: dijawab</span><span>? Kuning: ragu</span><span>Abu: belum</span></div>
-        </section>
+            <div className="legenda">
+              <span>✓ Hijau: {dijawab.size}</span>
+              <span>? Kuning: {ragu.size}</span>
+              <span>Abu: {belumDijawab}</span>
+            </div>
+          </section>
+        </aside>
       </main>
+
       <footer className="cat-bawah">
-        <button className="tombol gelap" disabled={selesai} onClick={() => setKonfirmasi(true)}>Selesai tryout</button>
+        <button className="tombol gelap" disabled={selesai} onClick={() => { setGalatAkhiri(null); setKonfirmasi(true); }}>
+          {selesai ? "Menyelesaikan tryout…" : "Selesai tryout"}
+        </button>
       </footer>
+
       {konfirmasi && (
         <div className="modal" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="judul-selesai">
           <div className="kartu">
-            <h2 id="judul-selesai">Akhiri tryout?</h2>
-            <p>{status.total - dijawab.size} soal belum dijawab. Setelah diakhiri, jawaban tidak bisa diubah.</p>
+            <h2 id="judul-selesai" style={{ marginTop: 0 }}>Akhiri tryout?</h2>
+            <p>{belumDijawab} soal belum dijawab{ragu.size > 0 ? ` dan ${ragu.size} soal masih ragu-ragu` : ""}. Setelah diakhiri, jawaban tidak bisa diubah.</p>
             {tertunda > 0 && <p className="galat">{tertunda} jawaban belum terkirim. Tunggu koneksi sebentar sebelum mengakhiri.</p>}
-            <button className="tombol gelap" disabled={selesai || tertunda > 0} onClick={() => void akhiri()}>Ya, akhiri sekarang</button>
-            <button className="tombol" onClick={() => setKonfirmasi(false)}>Kembali mengerjakan</button>
+            {galatAkhiri && <p role="alert" className="galat">{galatAkhiri}</p>}
+            <button className="tombol gelap" disabled={selesai || tertunda > 0} onClick={() => void akhiri()}>
+              {selesai ? "Mengakhiri…" : "Ya, akhiri sekarang"}
+            </button>
+            <button className="tombol" disabled={selesai} onClick={() => setKonfirmasi(false)}>Kembali mengerjakan</button>
           </div>
         </div>
       )}

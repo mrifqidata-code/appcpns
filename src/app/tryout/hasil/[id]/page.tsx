@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { rpc, type HasilTryout, type Ulasan as UlasanData } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
+import HeaderHalaman from "@/app/HeaderHalaman";
 import Ulasan from "./Ulasan";
 
 async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
@@ -16,28 +17,44 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
   const belum = subtes.filter(([, s]) => !s.lulus).map(([k]) => k);
   return (
     <main>
-      <p className="muted">Hasil {h.paket} #{h.attempt_ke}</p>
-      <h1>{h.total} <span className="muted" style={{ fontSize: 14, fontWeight: 400 }}>poin</span></h1>
-      <p style={{ color: h.lulus ? "var(--sukses)" : "var(--bahaya)", fontWeight: 600 }}>{h.lulus ? "Lolos ambang batas semua subtes" : `Belum lolos ${belum.join(", ")}`}</p>
+      <HeaderHalaman
+        judul={`${h.total} poin`}
+        eyebrow={`Hasil ${h.paket} #${h.attempt_ke}`}
+        kembaliHref="/tryout"
+        kembaliLabel="Daftar tryout"
+      />
+      <div style={{ marginBottom: 14 }}>
+        <span className={`lencana ${h.lulus ? "sukses" : "bahaya"}`}>
+          {h.lulus ? "Lolos ambang batas semua subtes" : `Belum lolos ${belum.join(", ")}`}
+        </span>
+      </div>
       <div className="kartu">
-        {subtes.map(([kode, s]) => (
-          <div key={kode} className="kolom" style={{ gap: 4 }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <strong>{kode}</strong>
-              <span style={{ color: s.lulus ? "var(--sukses)" : "var(--bahaya)", fontWeight: 600 }}>
-                {s.skor}{s.ambang !== null ? ` · batas ${s.ambang}` : ""} · {s.lulus ? "aman" : `kurang ${(s.ambang ?? 0) - s.skor}`}
-              </span>
+        {subtes.map(([kode, s]) => {
+          const persen = s.ambang && s.ambang > 0 ? Math.min(100, Math.round((s.skor / s.ambang) * 100)) : 100;
+          return (
+            <div key={kode} className="kolom" style={{ gap: 6, marginBottom: 6 }}>
+              <div className="baris-aksi">
+                <strong>{kode}</strong>
+                <span style={{ color: s.lulus ? "var(--sukses)" : "var(--bahaya)", fontWeight: 600, fontSize: 14 }}>
+                  {s.skor}{s.ambang !== null ? ` / batas ${s.ambang}` : ""} · {s.lulus ? "aman" : `kurang ${(s.ambang ?? 0) - s.skor}`}
+                </span>
+              </div>
+              {s.ambang !== null && (
+                <div className="progress-wrap" role="progressbar" aria-label={`Skor ${kode} terhadap ambang batas`} aria-valuenow={s.skor} aria-valuemin={0} aria-valuemax={s.ambang}>
+                  <div className={`progress-bar ${s.lulus ? "sukses" : "bahaya"}`} style={{ width: `${persen}%` }} />
+                </div>
+              )}
+              <div className="muted">
+                {s.benar !== null ? `Benar ${s.benar} · Salah ${s.salah} · ` : `Dijawab ${s.dijawab} · `}Kosong {s.kosong}
+              </div>
             </div>
-            <div className="muted">
-              {s.benar !== null ? `Benar ${s.benar} · Salah ${s.salah} · ` : `Dijawab ${s.dijawab} · `}Kosong {s.kosong}
-            </div>
-          </div>
-        ))}
+          );
+        })}
         {h.detail.rata_detik !== null && <div className="muted">Rata-rata {Math.round(h.detail.rata_detik)} detik per soal</div>}
       </div>
-      <p className="muted">Skor dihitung dengan aturan konfigurasi ujian versi {h.detail.konfigurasi_versi}.</p>
+      <p className="muted" style={{ marginTop: 10 }}>Skor dihitung dengan aturan konfigurasi ujian versi {h.detail.konfigurasi_versi}.</p>
       {ulasan.status === "ok" && <Ulasan soal={ulasan.soal} gratis={ulasan.gratis} sisaJatah={ulasan.sisa_jatah} />}
-      <Link className="tombol" href="/tryout">Kembali ke daftar tryout</Link>
+      <Link className="tombol" href="/tryout" style={{ marginTop: 8 }}>Kembali ke daftar tryout</Link>
     </main>
   );
 }

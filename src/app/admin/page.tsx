@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { aktor } from "@/lib/cms";
+import HeaderHalaman from "@/app/HeaderHalaman";
 
 async function Isi() {
   const { peran, superAdmin } = await aktor();
   const bisa = (p: string) => superAdmin || peran.includes(p);
   return (
     <main className="admin">
-      <h1>Admin</h1>
+      <HeaderHalaman judul="Admin" />
       <p className="muted">Peran: {peran.length ? peran.join(", ") : "belum ada"}</p>
       <div className="kolom">
         {bisa("editor_konten") && <Link className="baris" href="/admin/soal">Bank soal</Link>}

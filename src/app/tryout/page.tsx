@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { rpc, type PaketTryout, type Riwayat } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
-import { mulaiAksi } from "./actions";
+import HeaderHalaman from "@/app/HeaderHalaman";
+import TombolMulai from "./TombolMulai";
 
 const INFO: Record<string, string> = {
   terkunci: "Paket ini belum terbuka untuk akunmu.",
@@ -22,21 +23,35 @@ async function Isi({ searchParams }: PageProps<"/tryout">) {
   ]);
   return (
     <main>
-      <h1>Tryout</h1>
-      <nav style={{ display: "flex", gap: 16 }}><Link href="/langganan">Paket</Link><Link href="/analitik">Analitik</Link></nav>
-      {typeof info === "string" && INFO[info] && <p role="alert" className="galat">{INFO[info]}</p>}
+      <HeaderHalaman judul="Tryout SKD" />
+      <nav className="nav-ringkas" aria-label="Tautan terkait">
+        <Link href="/langganan">Langganan</Link>
+        <Link href="/analitik">Analitik</Link>
+      </nav>
+      {typeof info === "string" && INFO[info] && <p role="alert" className="galat" style={{ marginBottom: 12 }}>{INFO[info]}</p>}
       <div className="kolom">
         {paket.length === 0 && <p className="muted">Belum ada paket tryout.</p>}
         {paket.map((p) => (
           <div key={p.id} className="kartu">
-            <strong>{p.nama}</strong>
+            <div className="baris-aksi">
+              <strong>{p.nama}</strong>
+              {p.berjalan && <span className="lencana peringatan">Sedang berjalan</span>}
+            </div>
             <span className="muted">{p.jumlah_soal} soal{p.durasi_menit ? ` · ${p.durasi_menit} menit` : ""}</span>
             {p.berjalan ? (
               <Link className="tombol utama" href={`/tryout/ujian/${p.berjalan}`}>Lanjutkan tryout</Link>
             ) : p.status === "ok" ? (
-              <form action={mulaiAksi.bind(null, p.id, false)}><button className="tombol utama">{p.percobaan ? "Kerjakan lagi" : "Mulai tryout"}</button></form>
+              <TombolMulai
+                paketId={p.id}
+                nama={p.nama}
+                jumlahSoal={p.jumlah_soal}
+                durasiMenit={p.durasi_menit}
+                label={p.percobaan ? "Kerjakan lagi" : "Mulai tryout"}
+              />
+            ) : p.status === "terkunci" ? (
+              <Link className="tombol" href="/langganan">Terkunci · Lihat langganan</Link>
             ) : (
-              <div className="tombol mati" role="note">{p.status === "terkunci" ? "Terkunci" : INFO[p.status]}</div>
+              <div className="tombol mati" role="note">{INFO[p.status]}</div>
             )}
           </div>
         ))}
@@ -46,7 +61,11 @@ async function Isi({ searchParams }: PageProps<"/tryout">) {
           <h2>Riwayat</h2>
           {riwayat.map((r) => (
             <Link key={r.attempt_id} href={`/tryout/hasil/${r.attempt_id}`} className="baris">
-              <span>{r.paket} #{r.attempt_ke}</span><span>{r.total} · {r.lulus ? "lolos" : "belum lolos"}</span>
+              <span>{r.paket} #{r.attempt_ke}</span>
+              <span className="baris-aksi" style={{ gap: 8 }}>
+                <strong>{r.total}</strong>
+                <span className={`lencana ${r.lulus ? "sukses" : "bahaya"}`}>{r.lulus ? "Lolos" : "Belum lolos"}</span>
+              </span>
             </Link>
           ))}
         </section>

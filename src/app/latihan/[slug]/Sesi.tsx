@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { detikKeReset, formatSisa } from "@/lib/waktu";
 import { jawabAksi, laporSoal, muatSoal, pembahasanAksi, type HasilJawab, type HasilPembahasan } from "./actions";
@@ -29,6 +30,8 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       <div className="kartu">
         <h2>Kuota latihan hari ini habis</h2>
         <p className="muted">Kuota kembali pukul 00.00 WIB, {formatSisa(detikKeReset())} lagi. Premium dan Pro tanpa batas soal.</p>
+        <Link className="tombol utama" href="/langganan">Lihat paket Langganan</Link>
+        <Link className="tombol" href="/latihan">Kembali ke daftar latihan</Link>
       </div>
     );
   }
@@ -37,6 +40,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       <div className="kartu">
         <h2>{galat ?? "Belum ada soal di sub-topik ini"}</h2>
         <p className="muted">Soal baru ditambahkan secara berkala.</p>
+        <Link className="tombol" href="/latihan">Kembali ke daftar latihan</Link>
       </div>
     );
   }
@@ -44,21 +48,55 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
   const jawab = (opsiId: string) => {
     if (hasil || menunggu) return;
     setPilih(opsiId);
+    setGalat(null);
     mulai(async () => {
-      const r = await jawabAksi(soal.soal_id, opsiId, (Date.now() - t0.current) / 1000);
-      if (r.galat) { setGalat(r.galat); setPilih(null); return; }
-      if (r.status === "kuota_habis") { setHabis(true); return; }
-      setGalat(null); setHasil(r); setSisa(r.sisa);
+      try {
+        const r = await jawabAksi(soal.soal_id, opsiId, (Date.now() - t0.current) / 1000);
+        if (r.galat) { setGalat(r.galat); setPilih(null); return; }
+        if (r.status === "kuota_habis") { setHabis(true); return; }
+        setGalat(null); setHasil(r); setSisa(r.sisa);
+      } catch {
+        setGalat("Gagal mengirim jawaban. Periksa koneksi lalu coba lagi.");
+        setPilih(null);
+      }
+    });
+  };
+
+  const bukaPembahasan = () => {
+    setGalat(null);
+    mulai(async () => {
+      try {
+        setBahas(await pembahasanAksi(soal.soal_id));
+      } catch {
+        setGalat("Gagal memuat pembahasan. Coba lagi.");
+      }
+    });
+  };
+
+  const kirimLaporan = (alasan: string) => {
+    setGalat(null);
+    mulai(async () => {
+      try {
+        const ok = await laporSoal(soal.soal_id, alasan);
+        if (ok) setLapor("terkirim");
+        else setGalat("Gagal mengirim laporan. Coba lagi.");
+      } catch {
+        setGalat("Gagal mengirim laporan. Periksa koneksi lalu coba lagi.");
+      }
     });
   };
 
   const lanjut = () => {
-    setPilih(null); setHasil(null); setBahas(null); setLapor(null); t0.current = Date.now();
+    setPilih(null); setHasil(null); setBahas(null); setLapor(null); setGalat(null); t0.current = Date.now();
     if (i + 1 < antre.length) return setI(i + 1);
     mulai(async () => {
-      const r = await muatSoal(slug);
-      if (r.soal.length === 0 && sisa === 0) return setHabis(true);
-      setAntre(r.soal); setI(0); if (r.galat) setGalat(r.galat);
+      try {
+        const r = await muatSoal(slug);
+        if (r.soal.length === 0 && sisa === 0) return setHabis(true);
+        setAntre(r.soal); setI(0); if (r.galat) setGalat(r.galat);
+      } catch {
+        setGalat("Gagal memuat soal berikutnya. Coba lagi.");
+      }
     });
   };
 
@@ -87,28 +125,40 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       {galat && <p role="alert" className="galat">{galat}</p>}
       {hasil && (
         <div className="kartu" aria-live="polite">
-          <strong>{hasil.benar === null ? `Skor kamu: ${hasil.skor} dari 5` : hasil.benar ? "Benar" : "Salah"}</strong>
+          <div className="baris-aksi">
+            <strong>{hasil.benar === null ? `Skor kamu: ${hasil.skor} dari 5` : hasil.benar ? "Benar" : "Salah"}</strong>
+            {hasil.benar !== null && (
+              <span className={`lencana ${hasil.benar ? "sukses" : "bahaya"}`}>
+                {hasil.benar ? "Tepat" : "Kurang tepat"}
+              </span>
+            )}
+          </div>
           {!bahas ? (
-            <button className="tombol" disabled={menunggu} onClick={() => mulai(async () => setBahas(await pembahasanAksi(soal.soal_id)))}>Lihat pembahasan</button>
+            <button className="tombol" disabled={menunggu} onClick={bukaPembahasan}>
+              {menunggu ? "Memuat pembahasan…" : "Lihat pembahasan"}
+            </button>
           ) : bahas.status === "ok" ? (
             <div>{bahas.teks?.split("\n").map((b, n) => <p key={n}>{b}</p>)}{bahas.rujukan && <p className="muted">Rujukan: {bahas.rujukan}</p>}</div>
           ) : bahas.status === "terkunci" ? (
-            <div>
+            <div className="kolom" style={{ marginBottom: 0 }}>
               {bahas.cuplikan?.split("\n").map((b, n) => <p key={n}>{b}</p>)}
               <p className="buram" aria-hidden="true">Pembahasan lengkap tersedia untuk Premium dan Pro.</p>
               <p className="muted">Jatah pembahasan gratis hari ini sudah habis.</p>
+              <Link className="tombol utama" href="/langganan">Buka semua pembahasan</Link>
             </div>
           ) : <p className="muted">Pembahasan belum tersedia.</p>}
-          <button className="tombol utama" disabled={menunggu} onClick={lanjut}>Soal berikutnya</button>
+          <button className="tombol utama" disabled={menunggu} onClick={lanjut}>
+            {menunggu ? "Memuat…" : "Soal berikutnya"}
+          </button>
           {lapor === null ? (
             <button className="tautan" onClick={() => setLapor("")}>Laporkan soal</button>
-          ) : lapor === "terkirim" ? <p className="muted">Laporan terkirim, terima kasih.</p> : (
-            <form className="kolom" onSubmit={(e) => { e.preventDefault(); if (lapor) mulai(async () => { await laporSoal(soal.soal_id, lapor); setLapor("terkirim"); }); }}>
+          ) : lapor === "terkirim" ? <p className="info">Laporan terkirim, terima kasih.</p> : (
+            <form className="kolom" style={{ marginBottom: 0 }} onSubmit={(e) => { e.preventDefault(); if (lapor) kirimLaporan(lapor); }}>
               <label htmlFor="alasan">Apa masalahnya?</label>
               <select id="alasan" value={lapor} onChange={(e) => setLapor(e.target.value)} required>
                 <option value="">Pilih alasan</option><option>Kunci jawaban salah</option><option>Pembahasan salah atau membingungkan</option><option>Soal tidak jelas</option><option>Typo</option>
               </select>
-              <button className="tombol" disabled={!lapor || menunggu}>Kirim laporan</button>
+              <button className="tombol" disabled={!lapor || menunggu}>{menunggu ? "Mengirim…" : "Kirim laporan"}</button>
             </form>
           )}
         </div>

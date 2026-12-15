@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
+import HeaderHalaman from "@/app/HeaderHalaman";
+import { keluarAksi } from "@/app/masuk/actions";
 import FormProfil from "./FormProfil";
 
 async function Isi() {
@@ -20,17 +22,29 @@ async function Isi() {
     if (e2) console.error("jenis_formasi gagal diisi:", e2.message);
     jenis = (await db.from("jenis_formasi").select("kode, nama").order("kode")).data;
   }
+  const identitas = user.email ?? user.phone ?? "Akun terdaftar";
   return (
     <main>
-      <h1>Target kamu</h1>
+      <HeaderHalaman judul="Target kamu" />
       <FormProfil
         awal={{ formasi_incaran: p?.formasi_incaran ?? "", jenis_formasi: p?.jenis_formasi ?? "umum", jenjang: p?.jenjang ?? "", tanggal_ujian_target: p?.tanggal_ujian_target ?? "" }}
         jenis={jenis ?? []}
       />
+      <section className="kartu" style={{ marginTop: 20 }}>
+        <div className="baris-aksi">
+          <div>
+            <strong>Akun</strong>
+            <div className="muted">{identitas}</div>
+          </div>
+          <form action={keluarAksi}>
+            <button className="tombol bahaya ringkas" type="submit">Keluar</button>
+          </form>
+        </div>
+      </section>
     </main>
   );
 }
 
 export default function Profil() {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi  /></Suspense>;
+  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi /></Suspense>;
 }

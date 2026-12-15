@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ambilSoal, kuotaPengguna } from "@/lib/latihan";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
+import HeaderHalaman from "@/app/HeaderHalaman";
 import Sesi from "./Sesi";
 
 async function Isi({ params }: PageProps<"/latihan/[slug]">) {
@@ -15,8 +16,7 @@ async function Isi({ params }: PageProps<"/latihan/[slug]">) {
   const awal = kuota.sisa === 0 ? [] : await ambilSoal(user.id, slug).catch(() => []);
   return (
     <main>
-      <p className="muted">{topik.subtes_kode}</p>
-      <h1>{topik.nama}</h1>
+      <HeaderHalaman judul={topik.nama} eyebrow={topik.subtes_kode} kembaliHref="/latihan" kembaliLabel="Daftar latihan" />
       <Sesi slug={slug} awal={awal} sisaAwal={kuota.sisa} />
     </main>
   );

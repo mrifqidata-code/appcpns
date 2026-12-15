@@ -1,9 +1,11 @@
+import HeaderHalaman from "@/app/HeaderHalaman";
+
 export const metadata = { title: "Syarat Layanan · KisiCPNS" };
 
 export default function Syarat() {
   return (
     <main>
-      <h1>Syarat Layanan</h1>
+      <HeaderHalaman judul="Syarat Layanan" />
       <p className="muted">Berlaku sejak 4 Desember 2026.</p>
 
       <h2>Tentang KisiCPNS</h2>

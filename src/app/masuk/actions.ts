@@ -28,9 +28,10 @@ export async function kirimOtp(_: StatusMasuk, f: FormData): Promise<StatusMasuk
 
 export async function verifOtp(s: StatusMasuk, f: FormData): Promise<StatusMasuk> {
   const token = String(f.get("kode") ?? "").trim();
-  if (!s.hp || !/^\d{6}$/.test(token)) return { ...s, galat: "Masukkan 6 digit kode." };
-  const { data, error } = await (await supabaseServer()).auth.verifyOtp({ phone: s.hp, token, type: "sms" });
-  if (error || !data.user) return { ...s, galat: "Kode salah atau sudah kedaluwarsa (5 menit)." };
+  const hp = s.hp || normalisasiHp(String(f.get("hp") ?? "")) || undefined;
+  if (!hp || !/^\d{6}$/.test(token)) return { ...s, hp, galat: "Masukkan 6 digit kode." };
+  const { data, error } = await (await supabaseServer()).auth.verifyOtp({ phone: hp, token, type: "sms" });
+  if (error || !data.user) return { ...s, hp, galat: "Kode salah atau sudah kedaluwarsa (5 menit)." };
   redirect(await setelahMasuk(data.user.id));
 }
 
@@ -42,4 +43,9 @@ export async function kirimEmail(_: { terkirim?: boolean; galat?: string }, f: F
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const { error } = await (await supabaseServer()).auth.signInWithOtp({ email, options: { emailRedirectTo: `${origin}/auth/callback` } });
   return error ? { galat: "Tautan belum bisa dikirim. Coba lagi sebentar." } : { terkirim: true };
+}
+
+export async function keluarAksi() {
+  await (await supabaseServer()).auth.signOut();
+  redirect("/masuk");
 }

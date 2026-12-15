@@ -1,43 +1,71 @@
 "use client";
-import { useActionState } from "react";
+import Link from "next/link";
+import { useActionState, useState } from "react";
 import { kirimEmail, kirimOtp, verifOtp, type StatusMasuk } from "./actions";
 
 export default function FormMasuk({ google }: { google: () => Promise<void> }) {
   const [kirim, aksiKirim, menunggu1] = useActionState<StatusMasuk, FormData>(kirimOtp, { tahap: "hp" });
-  const [cek, aksiCek, menunggu2] = useActionState<StatusMasuk, FormData>(verifOtp, kirim);
+  const [cek, aksiCek, menunggu2] = useActionState<StatusMasuk, FormData>(verifOtp, { tahap: "hp" });
   const [em, aksiEmail, menunggu3] = useActionState(kirimEmail, {} as { terkirim?: boolean; galat?: string });
-  const tahapKode = kirim.tahap === "kode";
-  const s = tahapKode ? cek : kirim;
+  const [ubahHp, setUbahHp] = useState(false);
+
+  const tahapKode = kirim.tahap === "kode" && !ubahHp;
+  const galatHp = tahapKode ? cek.galat ?? kirim.galat : kirim.galat;
 
   return (
     <>
-      <form action={google}><button className="tombol utama" type="submit">Lanjut dengan Google</button></form>
-      <p className="muted" style={{ textAlign: "center" }}>atau pakai email</p>
+      <form action={google}>
+        <button className="tombol utama" type="submit">Lanjut dengan Google</button>
+      </form>
+
+      <div className="pemisah">atau pakai email</div>
+
       {em.terkirim ? (
-        <p role="status" className="info">Tautan masuk dikirim. Buka email-mu di browser ini lalu klik tautannya.</p>
+        <div className="kartu" role="status">
+          <p className="info">Tautan masuk dikirim. Buka email-mu di browser ini lalu klik tautannya.</p>
+        </div>
       ) : (
         <form action={aksiEmail} className="kolom">
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="email" placeholder="nama@email.com" required />
-          <button className="tombol" disabled={menunggu3}>Kirim tautan masuk</button>
+          <button className="tombol" disabled={menunggu3}>{menunggu3 ? "Mengirim tautan…" : "Kirim tautan masuk"}</button>
           {em.galat && <p role="alert" className="galat">{em.galat}</p>}
         </form>
       )}
-      <p className="muted" style={{ textAlign: "center" }}>atau pakai nomor HP</p>
+
+      <div className="pemisah">atau pakai nomor HP</div>
+
       {tahapKode ? (
-        <form action={aksiCek} className="kolom">
-          <label htmlFor="kode">Kode 6 digit dikirim ke {kirim.hp}</label>
-          <input id="kode" name="kode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required />
-          <button className="tombol utama" disabled={menunggu2}>Masuk</button>
-        </form>
+        <div className="kolom">
+          <form action={aksiCek} className="kolom" style={{ marginBottom: 0 }}>
+            <input type="hidden" name="hp" value={kirim.hp ?? ""} />
+            <label htmlFor="kode">Kode 6 digit dikirim ke <b>{kirim.hp}</b></label>
+            <input id="kode" name="kode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" required />
+            <button className="tombol utama" disabled={menunggu2}>{menunggu2 ? "Memverifikasi…" : "Masuk"}</button>
+          </form>
+          <div className="baris-aksi">
+            <form action={aksiKirim} onSubmit={() => setUbahHp(false)}>
+              <input type="hidden" name="hp" value={kirim.hp ?? ""} />
+              <button className="tautan" type="submit" disabled={menunggu1}>
+                {menunggu1 ? "Mengirim ulang…" : "Kirim ulang kode"}
+              </button>
+            </form>
+            <button className="tautan" type="button" onClick={() => setUbahHp(true)}>Ubah nomor HP</button>
+          </div>
+        </div>
       ) : (
-        <form action={aksiKirim} className="kolom">
+        <form action={aksiKirim} onSubmit={() => setUbahHp(false)} className="kolom">
           <label htmlFor="hp">Nomor HP</label>
-          <input id="hp" name="hp" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812 3456 7890" required />
-          <button className="tombol" disabled={menunggu1}>Kirim kode</button>
+          <input id="hp" name="hp" type="tel" inputMode="tel" autoComplete="tel" defaultValue={kirim.hp ?? ""} placeholder="0812 3456 7890" required />
+          <button className="tombol" disabled={menunggu1}>{menunggu1 ? "Mengirim kode…" : "Kirim kode"}</button>
         </form>
       )}
-      {s.galat && <p role="alert" className="galat">{s.galat}</p>}
+
+      {galatHp && <p role="alert" className="galat">{galatHp}</p>}
+
+      <p className="catatan-hukum">
+        Dengan masuk, kamu menyetujui <Link href="/syarat">Syarat Layanan</Link> dan <Link href="/privasi">Kebijakan Privasi</Link>.
+      </p>
     </>
   );
 }
