@@ -55,14 +55,14 @@ export async function tinjauLaporanAksi(f: FormData) {
 }
 
 export async function buatKonfigurasiAksi(f: FormData) {
-  const { uid } = await aktor();
+  const { uid } = await aktor("super_admin");
   const box = { id: "" };
   await coba("/admin/konfigurasi", async () => { box.id = await rpc<string>("cms_buat_konfigurasi", { uid, p_dari: teks(f, "dari") || null }); });
   redirect(`/admin/konfigurasi/${box.id}`);
 }
 
 export async function simpanKonfigurasiAksi(f: FormData) {
-  const { uid } = await aktor();
+  const { uid } = await aktor("super_admin");
   const id = teks(f, "id");
   const aksi = teks(f, "aksi");
   const kembali = `/admin/konfigurasi/${id}`;
@@ -106,6 +106,7 @@ export async function simpanPaketAksi(f: FormData) {
 }
 
 const MAKS_GAMBAR = 2 * 1024 * 1024;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Jenis gambar ditentukan dari isi file (bukan dari nama atau tipe kiriman klien). SVG sengaja tidak diizinkan.
 function jenisGambar(b: Uint8Array): { ext: string; type: string } | null {
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { ext: "png", type: "image/png" };
@@ -117,9 +118,10 @@ function jenisGambar(b: Uint8Array): { ext: string; type: string } | null {
 export async function unggahGambarAksi(f: FormData) {
   const { uid } = await aktor("editor_konten");
   const id = teks(f, "id");
-  const kembali = `/admin/soal/${id}`;
+  const kembali = UUID_RE.test(id) ? `/admin/soal/${id}` : "/admin/soal";
   const file = f.get("gambar");
   await coba(kembali, async () => {
+    if (!UUID_RE.test(id)) throw new Error("ID soal tidak valid.");
     if (!(file instanceof File) || file.size === 0) throw new Error("Pilih file gambar dulu.");
     if (file.size > MAKS_GAMBAR) throw new Error("Gambar lebih dari 2 MB.");
     const isi = new Uint8Array(await file.arrayBuffer());

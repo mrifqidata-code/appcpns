@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
@@ -16,8 +17,8 @@ export async function supabaseServer() {
   });
 }
 
-// Pengguna terverifikasi ke server Auth (bukan sekadar isi cookie).
-export async function penggunaSaatIni() {
+// Pengguna terverifikasi ke server Auth (bukan sekadar isi cookie), di-deduplikasi per request dengan React cache().
+export const penggunaSaatIni = cache(async () => {
   const { data } = await (await supabaseServer()).auth.getUser();
   return data.user;
-}
+});

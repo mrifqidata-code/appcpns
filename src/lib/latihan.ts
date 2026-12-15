@@ -18,11 +18,12 @@ export async function ambilSoal(uid: string, slug: string, n = 10): Promise<Soal
 
 export async function daftarSubTopik() {
   const db = admin();
-  const [{ data: topik }, { data: soal }] = await Promise.all([
-    db.from("sub_topik").select("id, slug, nama, subtes_kode, kelompok").order("subtes_kode").order("nama"),
-    db.from("soal").select("sub_topik_id").eq("status", "terbit"), // shortcut: hitung di JS, cukup sampai puluhan ribu soal
-  ]);
-  const jumlah = new Map<string, number>();
-  for (const s of soal ?? []) jumlah.set(s.sub_topik_id, (jumlah.get(s.sub_topik_id) ?? 0) + 1);
-  return (topik ?? []).map((t) => ({ ...t, jumlah: jumlah.get(t.id) ?? 0 }));
+  const { data: topik } = await db.from("sub_topik").select("id, slug, nama, subtes_kode, kelompok").order("subtes_kode").order("nama");
+  const daftar = topik ?? [];
+  return Promise.all(
+    daftar.map(async (t) => {
+      const { count } = await db.from("soal").select("*", { count: "exact", head: true }).eq("sub_topik_id", t.id).eq("status", "terbit");
+      return { ...t, jumlah: count ?? 0 };
+    }),
+  );
 }

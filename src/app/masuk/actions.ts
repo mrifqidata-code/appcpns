@@ -1,6 +1,6 @@
 "use server";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { asalSitus } from "@/lib/asal";
 import { normalisasiHp } from "@/lib/profil";
 import { admin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -9,8 +9,7 @@ import { setelahMasuk } from "@/lib/tujuan";
 export type StatusMasuk = { tahap: "hp" | "kode"; hp?: string; galat?: string };
 
 export async function masukGoogle() {
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const origin = await asalSitus();
   const { data, error } = await (await supabaseServer()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${origin}/auth/callback` } });
   if (error || !data.url) redirect("/masuk?galat=1");
   redirect(data.url);
@@ -39,8 +38,7 @@ export async function verifOtp(s: StatusMasuk, f: FormData): Promise<StatusMasuk
 export async function kirimEmail(_: { terkirim?: boolean; galat?: string }, f: FormData) {
   const email = String(f.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { galat: "Email tidak valid." };
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const origin = await asalSitus();
   const { error } = await (await supabaseServer()).auth.signInWithOtp({ email, options: { emailRedirectTo: `${origin}/auth/callback` } });
   return error ? { galat: "Tautan belum bisa dikirim. Coba lagi sebentar." } : { terkirim: true };
 }

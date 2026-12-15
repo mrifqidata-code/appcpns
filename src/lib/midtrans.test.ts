@@ -17,6 +17,8 @@ describe("tanda tangan notifikasi Midtrans", () => {
     expect(tandaTanganValid({ ...n(), gross_amount: "1.00" }, KUNCI)).toBe(false);
     expect(tandaTanganValid({ ...n(), signature_key: "" }, KUNCI)).toBe(false);
     expect(tandaTanganValid({ ...n(), signature_key: "zzzz" }, KUNCI)).toBe(false);
+    expect(tandaTanganValid({ ...n(), signature_key: 123 as unknown as string }, KUNCI)).toBe(false);
+    expect(tandaTanganValid({ ...n(), order_id: null as unknown as string }, KUNCI)).toBe(false);
   });
 });
 
