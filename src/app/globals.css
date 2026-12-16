@@ -1,5 +1,6 @@
 :root {
   --bg: #F5F7FB;
+  --permukaan: #FFFFFF;
   --fg: #0F172A;
   --muted: #475569;
   --brand: #1E40AF;
@@ -23,9 +24,37 @@
   --mati-bg: #F1F5F9;
 }
 
+[data-tema="gelap"] {
+  --bg: #0B1120;
+  --permukaan: #111827;
+  --fg: #F1F5F9;
+  --muted: #94A3B8;
+  --brand: #60A5FA;
+  --brand-hover: #3B82F6;
+  --brand-tekan: #2563EB;
+  --brand-bg: #1E293B;
+  --garis-lembut: #1F2937;
+  --garis: #475569;
+  --permukaan-hover: #1E293B;
+  --bahaya: #F87171;
+  --bahaya-bg: #3F1D1D;
+  --peringatan: #FBBF24;
+  --peringatan-bg: #3B280A;
+  --peringatan-fg: #FDE68A;
+  --peringatan-tekan: #D97706;
+  --sukses: #34D399;
+  --sukses-bg: #0D3326;
+  --sukses-tekan: #059669;
+  --gelap-tekan: #334155;
+  --mati-bg: #1E293B;
+}
+
+[data-teks="besar"] .soal { font-size: 19px; line-height: 1.7; }
+[data-teks="besar"] .opsi { font-size: 17px; line-height: 1.55; }
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
-main { max-width: 520px; margin: 0 auto; padding: 24px 20px 36px; }
+main { max-width: 520px; margin: 0 auto; padding: 24px 20px 88px; }
 h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; line-height: 1.3; }
 h2 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; line-height: 1.35; }
 a { color: var(--brand); }
@@ -62,7 +91,7 @@ input, select {
   border: 1.5px solid var(--garis);
   border-radius: 12px;
   font: inherit;
-  background: #fff;
+  background: var(--permukaan);
   color: var(--fg);
 }
 input:not([type=checkbox]):not([type=radio]):not([type=file]), select { width: 100%; min-width: 0; }
@@ -72,7 +101,7 @@ textarea {
   border: 1.5px solid var(--garis);
   border-radius: 12px;
   font: inherit;
-  background: #fff;
+  background: var(--permukaan);
   color: var(--fg);
   resize: vertical;
   width: 100%;
@@ -101,7 +130,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   padding: 0 16px;
   border-radius: 12px;
   border: 1px solid var(--garis);
-  background: #fff;
+  background: var(--permukaan);
   color: var(--fg);
   font: inherit;
   font-weight: 600;
@@ -113,7 +142,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
 .tombol.gelap { background: var(--fg); border-color: var(--fg); color: #fff; }
 .tombol.ragu { border-color: var(--peringatan); background: var(--peringatan-bg); color: var(--peringatan-fg); }
 .tombol.ragu.aktif { background: var(--peringatan); color: #fff; }
-.tombol.bahaya { border-color: var(--bahaya); color: var(--bahaya); background: #fff; }
+.tombol.bahaya { border-color: var(--bahaya); color: var(--bahaya); background: var(--permukaan); }
 .tombol.mati { background: var(--mati-bg); border-color: var(--garis-lembut); color: var(--muted); cursor: default; }
 .tombol.ringkas { width: auto; min-height: 40px; padding: 0 14px; font-size: 14px; }
 .tombol:disabled { opacity: .6; cursor: not-allowed; }
@@ -135,7 +164,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
 
 /* Kartu & Baris */
 .kartu {
-  background: #fff;
+  background: var(--permukaan);
   border: 1px solid var(--garis-lembut);
   border-radius: 16px;
   padding: 16px;
@@ -151,7 +180,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   gap: 12px;
   min-height: 48px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--permukaan);
   border: 1px solid var(--garis-lembut);
   border-radius: 12px;
   color: var(--fg);
@@ -165,7 +194,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--permukaan);
   border: 1px solid var(--garis-lembut);
   border-radius: 12px;
   margin-top: 8px;
@@ -220,7 +249,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   text-align: left;
   border-radius: 12px;
   border: 1.5px solid var(--garis);
-  background: #fff;
+  background: var(--permukaan);
   font-size: 15px;
   font-weight: 500;
   font-family: inherit;
@@ -265,7 +294,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  background: #fff;
+  background: var(--permukaan);
   border-bottom: 1px solid var(--garis-lembut);
   position: sticky;
   top: 0;
@@ -286,7 +315,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
 .cat-isi { padding: 20px; display: flex; flex-direction: column; gap: 16px; flex: 1; max-width: none; width: 100%; margin: 0; }
 .cat-soal { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .cat-panel { display: flex; flex-direction: column; gap: 12px; }
-.cat-bawah { padding: 12px 20px 20px; background: #fff; border-top: 1px solid var(--garis-lembut); position: sticky; bottom: 0; z-index: 2; }
+.cat-bawah { padding: 12px 20px 20px; background: var(--permukaan); border-top: 1px solid var(--garis-lembut); position: sticky; bottom: 0; z-index: 2; }
 .nav3 { display: flex; gap: 10px; }
 .nav3 .tombol { font-size: 14px; }
 .grid-nomor { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -375,6 +404,107 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
   .tombol:active, .opsi:active, .nomor:active, .baris:active { transform: none !important; }
+}
+
+/* Dashboard, Grid & Engagement */
+.kartu-hero { gap: 12px; }
+.grid-stat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat-mini {
+  background: var(--bg);
+  border: 1px solid var(--garis-lembut);
+  border-radius: 12px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.stat-mini strong { font-size: 16px; color: var(--fg); }
+.stat-mini .muted { font-size: 12px; }
+.baris-tombol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.grid-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.grid-mode {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.kartu-menu {
+  background: var(--permukaan);
+  border: 1px solid var(--garis-lembut);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--fg);
+  transition: border-color .12s, background-color .12s, transform .12s;
+}
+.kartu-menu strong { font-size: 14px; }
+.kartu-menu .muted { font-size: 12px; }
+@media (hover: hover) {
+  .kartu-menu:hover { border-color: var(--brand); background-color: var(--permukaan-hover); }
+}
+.kartu-menu:active { transform: scale(.98); }
+
+/* Micro-interaction animasi masuk */
+@keyframes masukHalus {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animasi-masuk { animation: masukHalus .2s ease-out; }
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--permukaan);
+  border-top: 1px solid var(--garis-lembut);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  max-width: 640px;
+  margin: 0 auto;
+}
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 10px;
+}
+.bottom-nav-ikon { font-size: 17px; line-height: 1; }
+.bottom-nav-item.aktif { color: var(--brand); font-weight: 600; background: var(--brand-bg); }
+@media (min-width: 768px) {
+  .bottom-nav {
+    border-left: 1px solid var(--garis-lembut);
+    border-right: 1px solid var(--garis-lembut);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+  }
 }

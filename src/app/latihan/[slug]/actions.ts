@@ -1,5 +1,6 @@
 "use server";
 import { ambilSoal, type SoalLatihan } from "@/lib/latihan";
+import { ambilSoalKhusus } from "@/lib/engagement";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 
@@ -12,7 +13,15 @@ const galat = (e: { message: string }) =>
   e.message.includes("batas_per_jam") ? "Terlalu banyak soal dalam satu jam. Istirahat sebentar." : "Terjadi kesalahan. Coba lagi.";
 
 export async function muatSoal(slug: string): Promise<{ soal: SoalLatihan[]; galat?: string }> {
-  try { return { soal: await ambilSoal(await uid(), slug) }; } catch (e) { return { soal: [], galat: galat(e as Error) }; }
+  try {
+    const id = await uid();
+    if (slug === "harian" || slug === "salah" || slug === "tersimpan") {
+      return { soal: await ambilSoalKhusus(id, slug) };
+    }
+    return { soal: await ambilSoal(id, slug) };
+  } catch (e) {
+    return { soal: [], galat: galat(e as Error) };
+  }
 }
 
 export type HasilJawab = { status: "ok" | "kuota_habis"; benar: boolean | null; skor: number | null; kunci: { opsi_id?: string; skor?: Record<string, number> }; sisa: number | null; galat?: string };
@@ -33,4 +42,15 @@ export async function pembahasanAksi(soalId: string): Promise<HasilPembahasan> {
 export async function laporSoal(soalId: string, alasan: string): Promise<boolean> {
   const { error } = await admin().from("laporan_soal").insert({ soal_id: soalId, pelapor_id: await uid(), alasan: alasan.slice(0, 300) });
   return !error || error.code === "23505"; // sudah pernah melapor soal ini: anggap berhasil
+}
+
+export async function toggleBookmarkAksi(soalId: string, simpan: boolean): Promise<boolean> {
+  const id = await uid();
+  const db = admin();
+  if (simpan) {
+    const { error } = await db.from("bookmark_soal").upsert({ user_id: id, soal_id: soalId }, { onConflict: "user_id,soal_id" });
+    return !error;
+  }
+  const { error } = await db.from("bookmark_soal").delete().eq("user_id", id).eq("soal_id", soalId);
+  return !error;
 }

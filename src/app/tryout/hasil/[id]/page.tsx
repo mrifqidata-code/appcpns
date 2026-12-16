@@ -2,9 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { rpc, type HasilTryout, type Ulasan as UlasanData } from "@/lib/tryout";
+import { persentilAttempt, progresSemuaSubTopik } from "@/lib/engagement";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
 import Ulasan from "./Ulasan";
+import TombolBagikan from "./TombolBagikan";
 
 async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
   const { id } = await params;
@@ -12,9 +14,20 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
   if (!user) redirect("/masuk");
   const h = await rpc<HasilTryout>("hasil_attempt", { uid: user.id, p_attempt: id }).catch(() => null);
   if (!h) redirect(`/tryout/ujian/${id}`);
-  const ulasan = await rpc<UlasanData>("pembahasan_attempt", { uid: user.id, p_attempt: id });
+
+  const [ulasan, persentil, semuaTopik] = await Promise.all([
+    rpc<UlasanData>("pembahasan_attempt", { uid: user.id, p_attempt: id }),
+    persentilAttempt(id),
+    progresSemuaSubTopik(user.id),
+  ]);
+
   const subtes = Object.entries(h.detail.subtes);
   const belum = subtes.filter(([, s]) => !s.lulus).map(([k]) => k);
+  const subtesTarget = belum[0] ?? subtes.sort((a, b) => a[1].skor - b[1].skor)[0]?.[0];
+  const saranTopik = semuaTopik
+    .filter((t) => t.subtes_kode === subtesTarget && t.jumlah > 0)
+    .sort((a, b) => (a.persen ?? 0) - (b.persen ?? 0))[0];
+
   return (
     <main>
       <HeaderHalaman
@@ -23,10 +36,23 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
         kembaliHref="/tryout"
         kembaliLabel="Daftar tryout"
       />
-      <div style={{ marginBottom: 14 }}>
-        <span className={`lencana ${h.lulus ? "sukses" : "bahaya"}`}>
-          {h.lulus ? "Lolos ambang batas semua subtes" : `Belum lolos ${belum.join(", ")}`}
-        </span>
+      <div className="baris-aksi" style={{ marginBottom: 14 }}>
+        <div className="baris-aksi" style={{ gap: 6 }}>
+          <span className={`lencana ${h.lulus ? "sukses" : "bahaya"}`}>
+            {h.lulus ? "Lolos ambang batas" : `Belum lolos ${belum.join(", ")}`}
+          </span>
+          {persentil !== null && (
+            <span className="lencana brand">Di atas {persentil}% peserta</span>
+          )}
+        </div>
+        <TombolBagikan
+          paket={h.paket}
+          total={h.total}
+          twk={h.skor_twk}
+          tiu={h.skor_tiu}
+          tkp={h.skor_tkp}
+          lulus={h.lulus}
+        />
       </div>
       <div className="kartu">
         {subtes.map(([kode, s]) => {
@@ -52,6 +78,24 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
         })}
         {h.detail.rata_detik !== null && <div className="muted">Rata-rata {Math.round(h.detail.rata_detik)} detik per soal</div>}
       </div>
+
+      {saranTopik && (
+        <div className="kartu aktif" style={{ marginTop: 14 }}>
+          <div className="baris-aksi">
+            <strong>Langkah perbaikan tercepat</strong>
+            <span className="lencana brand">{saranTopik.subtes_kode}</span>
+          </div>
+          <p className="muted" style={{ margin: 0 }}>
+            {belum.length > 0
+              ? `${belum[0]} masih di bawah ambang batas. Fokus latih ${saranTopik.nama} untuk menutup selisih poin.`
+              : `Pertahankan keunggulanmu dengan melatih ${saranTopik.nama}.`}
+          </p>
+          <Link className="tombol utama" href={`/latihan/${saranTopik.slug}`}>
+            Latih {saranTopik.nama} sekarang
+          </Link>
+        </div>
+      )}
+
       <p className="muted" style={{ marginTop: 10 }}>Skor dihitung dengan aturan konfigurasi ujian versi {h.detail.konfigurasi_versi}.</p>
       {ulasan.status === "ok" && <Ulasan soal={ulasan.soal} gratis={ulasan.gratis} sisaJatah={ulasan.sisa_jatah} />}
       <Link className="tombol" href="/tryout" style={{ marginTop: 8 }}>Kembali ke daftar tryout</Link>

@@ -4,6 +4,7 @@ import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
 import { keluarAksi } from "@/app/masuk/actions";
+import PengaturanTampilan from "@/app/PengaturanTampilan";
 import FormProfil from "./FormProfil";
 
 async function Isi() {
@@ -30,7 +31,8 @@ async function Isi() {
         awal={{ formasi_incaran: p?.formasi_incaran ?? "", jenis_formasi: p?.jenis_formasi ?? "umum", jenjang: p?.jenjang ?? "", tanggal_ujian_target: p?.tanggal_ujian_target ?? "" }}
         jenis={jenis ?? []}
       />
-      <section className="kartu" style={{ marginTop: 20 }}>
+      <PengaturanTampilan />
+      <section className="kartu" style={{ marginTop: 16 }}>
         <div className="baris-aksi">
           <div>
             <strong>Akun</strong>

@@ -2,14 +2,42 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { detikKeReset, formatSisa } from "@/lib/waktu";
-import { jawabAksi, laporSoal, muatSoal, pembahasanAksi, type HasilJawab, type HasilPembahasan } from "./actions";
+import {
+  jawabAksi,
+  laporSoal,
+  muatSoal,
+  pembahasanAksi,
+  toggleBookmarkAksi,
+  type HasilJawab,
+  type HasilPembahasan,
+} from "./actions";
 import TeksOpsi from "@/app/TeksOpsi";
 import { panahRadio, tabRadio } from "@/app/panahRadio";
 
 type Opsi = { id: string; label: string; teks: string };
 type Soal = { soal_id: string; teks: string; gambar_url: string | null; opsi: Opsi[] };
 
-export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soal[]; sisaAwal: number | null }) {
+type RingkasanSesi = {
+  total: number;
+  benar: number;
+  salah: number;
+  tkpTotal: number;
+  tkpJumlah: number;
+};
+
+export default function Sesi({
+  slug,
+  awal,
+  sisaAwal,
+  bookmarkAwal = [],
+  pesanKosong,
+}: {
+  slug: string;
+  awal: Soal[];
+  sisaAwal: number | null;
+  bookmarkAwal?: string[];
+  pesanKosong?: string;
+}) {
   const [antre, setAntre] = useState(awal);
   const [i, setI] = useState(0);
   const [pilih, setPilih] = useState<string | null>(null);
@@ -19,6 +47,9 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
   const [galat, setGalat] = useState<string | null>(null);
   const [habis, setHabis] = useState(sisaAwal === 0);
   const [lapor, setLapor] = useState<string | null>(null);
+  const [selesaiBatch, setSelesaiBatch] = useState(false);
+  const [ringkas, setRingkas] = useState<RingkasanSesi>({ total: 0, benar: 0, salah: 0, tkpTotal: 0, tkpJumlah: 0 });
+  const [bookmarks, setBookmarks] = useState<Set<string>>(() => new Set(bookmarkAwal));
   const [menunggu, mulai] = useTransition();
   const t0 = useRef(0);
   useEffect(() => { t0.current = Date.now(); }, []);
@@ -35,15 +66,97 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       </div>
     );
   }
-  if (!soal) {
+
+  if (selesaiBatch) {
+    const soalObjektif = ringkas.benar + ringkas.salah;
+    const akurasi = soalObjektif > 0 ? Math.round((ringkas.benar / soalObjektif) * 100) : null;
+    const rataTkp = ringkas.tkpJumlah > 0 ? (ringkas.tkpTotal / ringkas.tkpJumlah).toFixed(1) : null;
     return (
-      <div className="kartu">
-        <h2>{galat ?? "Belum ada soal di sub-topik ini"}</h2>
-        <p className="muted">Soal baru ditambahkan secara berkala.</p>
-        <Link className="tombol" href="/latihan">Kembali ke daftar latihan</Link>
+      <div className="kartu aktif" aria-live="polite">
+        <span className="lencana sukses" style={{ alignSelf: "flex-start" }}>Sesi selesai</span>
+        <h2 style={{ margin: 0 }}>Mantap! {ringkas.total} soal tuntas</h2>
+        <div className="grid-stat">
+          {akurasi !== null && (
+            <div className="stat-mini">
+              <strong>{akurasi}%</strong>
+              <span className="muted">Akurasi ({ringkas.benar}/{soalObjektif})</span>
+            </div>
+          )}
+          {rataTkp !== null && (
+            <div className="stat-mini">
+              <strong>{rataTkp}/5</strong>
+              <span className="muted">Rata-rata TKP</span>
+            </div>
+          )}
+          <div className="stat-mini">
+            <strong>{ringkas.total}</strong>
+            <span className="muted">Soal selesai</span>
+          </div>
+        </div>
+        <div className="kolom" style={{ marginBottom: 0 }}>
+          <button
+            type="button"
+            className="tombol utama"
+            disabled={menunggu}
+            onClick={() => {
+              setSelesaiBatch(false);
+              setRingkas({ total: 0, benar: 0, salah: 0, tkpTotal: 0, tkpJumlah: 0 });
+              mulai(async () => {
+                try {
+                  const r = await muatSoal(slug);
+                  if (r.soal.length === 0 && sisa === 0) return setHabis(true);
+                  setAntre(r.soal);
+                  setI(0);
+                  if (r.galat) setGalat(r.galat);
+                } catch {
+                  setGalat("Gagal memuat soal berikutnya. Coba lagi.");
+                }
+              });
+            }}
+          >
+            {menunggu ? "Memuat…" : "Lanjut sesi berikutnya"}
+          </button>
+          {ringkas.salah > 0 && slug !== "salah" && (
+            <Link className="tombol" href="/latihan/salah">Ulangi soal yang salah</Link>
+          )}
+          <Link className="tombol" href="/latihan">Kembali ke daftar latihan</Link>
+        </div>
       </div>
     );
   }
+
+  if (!soal) {
+    return (
+      <div className="kartu">
+        <h2>{galat ?? pesanKosong ?? "Belum ada soal di sub-topik ini"}</h2>
+        <p className="muted">Kamu bisa lanjut ke topik lain atau coba Tantangan Harian.</p>
+        <Link className="tombol utama" href="/latihan">Kembali ke daftar latihan</Link>
+      </div>
+    );
+  }
+
+  const tersimpan = bookmarks.has(soal.soal_id);
+
+  const toggleBookmark = () => {
+    const target = !tersimpan;
+    setBookmarks((prev) => {
+      const next = new Set(prev);
+      if (target) next.add(soal.soal_id);
+      else next.delete(soal.soal_id);
+      return next;
+    });
+    mulai(async () => {
+      const ok = await toggleBookmarkAksi(soal.soal_id, target).catch(() => false);
+      if (!ok) {
+        setBookmarks((prev) => {
+          const next = new Set(prev);
+          if (target) next.delete(soal.soal_id);
+          else next.add(soal.soal_id);
+          return next;
+        });
+      }
+    });
+  };
 
   const jawab = (opsiId: string) => {
     if (hasil || menunggu) return;
@@ -54,7 +167,16 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
         const r = await jawabAksi(soal.soal_id, opsiId, (Date.now() - t0.current) / 1000);
         if (r.galat) { setGalat(r.galat); setPilih(null); return; }
         if (r.status === "kuota_habis") { setHabis(true); return; }
-        setGalat(null); setHasil(r); setSisa(r.sisa);
+        setGalat(null);
+        setHasil(r);
+        setSisa(r.sisa);
+        setRingkas((prev) => ({
+          total: prev.total + 1,
+          benar: prev.benar + (r.benar === true ? 1 : 0),
+          salah: prev.salah + (r.benar === false ? 1 : 0),
+          tkpTotal: prev.tkpTotal + (r.benar === null && typeof r.skor === "number" ? r.skor : 0),
+          tkpJumlah: prev.tkpJumlah + (r.benar === null ? 1 : 0),
+        }));
       } catch {
         setGalat("Gagal mengirim jawaban. Periksa koneksi lalu coba lagi.");
         setPilih(null);
@@ -89,15 +211,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
   const lanjut = () => {
     setPilih(null); setHasil(null); setBahas(null); setLapor(null); setGalat(null); t0.current = Date.now();
     if (i + 1 < antre.length) return setI(i + 1);
-    mulai(async () => {
-      try {
-        const r = await muatSoal(slug);
-        if (r.soal.length === 0 && sisa === 0) return setHabis(true);
-        setAntre(r.soal); setI(0); if (r.galat) setGalat(r.galat);
-      } catch {
-        setGalat("Gagal memuat soal berikutnya. Coba lagi.");
-      }
-    });
+    setSelesaiBatch(true);
   };
 
   const kelas = (o: Opsi) => {
@@ -107,10 +221,25 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
     return o.id === pilih ? "opsi dipilih" : "opsi";
   };
 
+  const persenProgres = Math.round(((i + (hasil ? 1 : 0)) / Math.max(1, antre.length)) * 100);
+
   return (
     <div className="kolom" style={{ gap: 14 }}>
-      <div className="muted" aria-live="polite">
-        Soal {i + 1} dari {antre.length}{sisa !== null ? ` · sisa kuota hari ini: ${sisa}` : ""}
+      <div className="progress-wrap" aria-hidden="true">
+        <div className="progress-bar" style={{ width: `${persenProgres}%` }} />
+      </div>
+      <div className="baris-aksi">
+        <div className="muted" aria-live="polite">
+          Soal {i + 1} dari {antre.length}{sisa !== null ? ` · sisa kuota: ${sisa}` : ""}
+        </div>
+        <button
+          type="button"
+          className={`tombol ringkas ${tersimpan ? "ragu aktif" : ""}`}
+          onClick={toggleBookmark}
+          aria-pressed={tersimpan}
+        >
+          {tersimpan ? "★ Tersimpan" : "☆ Simpan"}
+        </button>
       </div>
       <div className="soal">{soal.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>
       {soal.gambar_url && <img src={soal.gambar_url} alt="Gambar soal" className="gambar-soal" />}
@@ -124,7 +253,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
       </div>
       {galat && <p role="alert" className="galat">{galat}</p>}
       {hasil && (
-        <div className="kartu" aria-live="polite">
+        <div className="kartu animasi-masuk" aria-live="polite">
           <div className="baris-aksi">
             <strong>{hasil.benar === null ? `Skor kamu: ${hasil.skor} dari 5` : hasil.benar ? "Benar" : "Salah"}</strong>
             {hasil.benar !== null && (
@@ -148,7 +277,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
             </div>
           ) : <p className="muted">Pembahasan belum tersedia.</p>}
           <button className="tombol utama" disabled={menunggu} onClick={lanjut}>
-            {menunggu ? "Memuat…" : "Soal berikutnya"}
+            {menunggu ? "Memuat…" : i + 1 < antre.length ? "Soal berikutnya" : "Lihat ringkasan sesi"}
           </button>
           {lapor === null ? (
             <button className="tautan" onClick={() => setLapor("")}>Laporkan soal</button>
@@ -158,7 +287,7 @@ export default function Sesi({ slug, awal, sisaAwal }: { slug: string; awal: Soa
               <select id="alasan" value={lapor} onChange={(e) => setLapor(e.target.value)} required>
                 <option value="">Pilih alasan</option><option>Kunci jawaban salah</option><option>Pembahasan salah atau membingungkan</option><option>Soal tidak jelas</option><option>Typo</option>
               </select>
-              <button className="tombol" disabled={!lapor || menunggu}>{menunggu ? "Mengirim…" : "Kirim laporan"}</button>
+              <button className="tombol" disabled={menunggu} type="submit">Kirim laporan</button>
             </form>
           )}
         </div>

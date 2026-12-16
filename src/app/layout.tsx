@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import BottomNav from "./BottomNav";
+import InitTampilan from "./InitTampilan";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 
@@ -14,7 +16,11 @@ export const viewport: Viewport = { themeColor: "#1E40AF", width: "device-width"
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={poppins.className}>
-      <body>{children}</body>
+      <body>
+        <InitTampilan />
+        {children}
+        <BottomNav />
+      </body>
     </html>
   );
 }
