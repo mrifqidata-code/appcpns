@@ -50,6 +50,7 @@ export default function Sesi({
   const [selesaiBatch, setSelesaiBatch] = useState(false);
   const [ringkas, setRingkas] = useState<RingkasanSesi>({ total: 0, benar: 0, salah: 0, tkpTotal: 0, tkpJumlah: 0 });
   const [bookmarks, setBookmarks] = useState<Set<string>>(() => new Set(bookmarkAwal));
+  const [muatBahas, setMuatBahas] = useState(false);
   const [menunggu, mulai] = useTransition();
   const t0 = useRef(0);
   useEffect(() => { t0.current = Date.now(); }, []);
@@ -184,15 +185,17 @@ export default function Sesi({
     });
   };
 
-  const bukaPembahasan = () => {
+  const bukaPembahasan = async () => {
+    if (muatBahas) return;
     setGalat(null);
-    mulai(async () => {
-      try {
-        setBahas(await pembahasanAksi(soal.soal_id));
-      } catch {
-        setGalat("Gagal memuat pembahasan. Coba lagi.");
-      }
-    });
+    setMuatBahas(true);
+    try {
+      setBahas(await pembahasanAksi(soal.soal_id));
+    } catch {
+      setGalat("Gagal memuat pembahasan. Coba lagi.");
+    } finally {
+      setMuatBahas(false);
+    }
   };
 
   const kirimLaporan = (alasan: string) => {
@@ -209,7 +212,7 @@ export default function Sesi({
   };
 
   const lanjut = () => {
-    setPilih(null); setHasil(null); setBahas(null); setLapor(null); setGalat(null); t0.current = Date.now();
+    setPilih(null); setHasil(null); setBahas(null); setMuatBahas(false); setLapor(null); setGalat(null); t0.current = Date.now();
     if (i + 1 < antre.length) return setI(i + 1);
     setSelesaiBatch(true);
   };
@@ -263,8 +266,8 @@ export default function Sesi({
             )}
           </div>
           {!bahas ? (
-            <button className="tombol" disabled={menunggu} onClick={bukaPembahasan}>
-              {menunggu ? "Memuat pembahasan…" : "Lihat pembahasan"}
+            <button className="tombol" disabled={muatBahas} onClick={() => void bukaPembahasan()}>
+              {muatBahas ? "Memuat pembahasan…" : "Lihat pembahasan"}
             </button>
           ) : bahas.status === "ok" ? (
             <div>{bahas.teks?.split("\n").map((b, n) => <p key={n}>{b}</p>)}{bahas.rujukan && <p className="muted">Rujukan: {bahas.rujukan}</p>}</div>

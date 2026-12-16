@@ -141,6 +141,8 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   };
 
   const label = status.subtes.find((s) => n >= s.dari && n <= s.sampai)?.kode ?? "";
+  const jumlahHijau = [...dijawab].filter((k) => !ragu.has(k)).length;
+  const jumlahAbu = status.total - new Set([...dijawab, ...ragu]).size;
   const belumDijawab = status.total - dijawab.size;
 
   return (
@@ -202,9 +204,9 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
               ))}
             </div>
             <div className="legenda">
-              <span>✓ Hijau: {dijawab.size}</span>
+              <span>✓ Hijau: {jumlahHijau}</span>
               <span>? Kuning: {ragu.size}</span>
-              <span>Abu: {belumDijawab}</span>
+              <span>Abu: {jumlahAbu}</span>
             </div>
           </section>
         </aside>
