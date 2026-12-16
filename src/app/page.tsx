@@ -31,8 +31,8 @@ async function Isi() {
               <span className="muted">CAT 110 soal</span>
             </div>
             <div className="stat-mini">
-              <strong>TWK·TIU·TKP</strong>
-              <span className="muted">Passing grade</span>
+              <strong>3 Subtes</strong>
+              <span className="muted">TWK · TIU · TKP</span>
             </div>
           </div>
           <Link className="tombol utama" href="/masuk">Masuk atau daftar gratis</Link>
