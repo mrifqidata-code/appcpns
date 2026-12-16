@@ -43,6 +43,16 @@ export async function kirimEmail(_: { terkirim?: boolean; galat?: string }, f: F
   return error ? { galat: "Tautan belum bisa dikirim. Coba lagi sebentar." } : { terkirim: true };
 }
 
+export async function masukSandi(_: { galat?: string }, f: FormData): Promise<{ galat?: string }> {
+  const email = String(f.get("email") ?? "").trim().toLowerCase();
+  const password = String(f.get("sandi") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { galat: "Email tidak valid." };
+  if (password.length < 6) return { galat: "Kata sandi minimal 6 karakter." };
+  const { data, error } = await (await supabaseServer()).auth.signInWithPassword({ email, password });
+  if (error || !data.user) return { galat: "Email atau kata sandi salah." };
+  redirect(await setelahMasuk(data.user.id));
+}
+
 export async function keluarAksi() {
   await (await supabaseServer()).auth.signOut();
   redirect("/masuk");

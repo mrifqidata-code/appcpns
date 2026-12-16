@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { kirimEmail, kirimOtp, verifOtp, type StatusMasuk } from "./actions";
+import { kirimEmail, kirimOtp, masukSandi, verifOtp, type StatusMasuk } from "./actions";
 
 export default function FormMasuk({ google }: { google: () => Promise<void> }) {
   const [kirim, aksiKirim, menunggu1] = useActionState<StatusMasuk, FormData>(kirimOtp, { tahap: "hp" });
   const [cek, aksiCek, menunggu2] = useActionState<StatusMasuk, FormData>(verifOtp, { tahap: "hp" });
   const [em, aksiEmail, menunggu3] = useActionState(kirimEmail, {} as { terkirim?: boolean; galat?: string });
+  const [pw, aksiSandi, menunggu4] = useActionState(masukSandi, {} as { galat?: string });
+  const [modeEmail, setModeEmail] = useState<"tautan" | "sandi">("tautan");
   const [ubahHp, setUbahHp] = useState(false);
 
   const tahapKode = kirim.tahap === "kode" && !ubahHp;
@@ -20,7 +22,37 @@ export default function FormMasuk({ google }: { google: () => Promise<void> }) {
 
       <div className="pemisah">atau pakai email</div>
 
-      {em.terkirim ? (
+      <div className="baris-tombol" role="tablist" aria-label="Metode masuk email" style={{ marginBottom: 10 }}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modeEmail === "tautan"}
+          className={`tombol ringkas${modeEmail === "tautan" ? " utama" : ""}`}
+          onClick={() => setModeEmail("tautan")}
+        >
+          Tautan email
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modeEmail === "sandi"}
+          className={`tombol ringkas${modeEmail === "sandi" ? " utama" : ""}`}
+          onClick={() => setModeEmail("sandi")}
+        >
+          Email &amp; kata sandi
+        </button>
+      </div>
+
+      {modeEmail === "sandi" ? (
+        <form action={aksiSandi} className="kolom">
+          <label htmlFor="email-sandi">Email</label>
+          <input id="email-sandi" name="email" type="email" autoComplete="email" placeholder="nama@email.com" required />
+          <label htmlFor="sandi">Kata sandi</label>
+          <input id="sandi" name="sandi" type="password" autoComplete="current-password" placeholder="Masukkan kata sandi" required />
+          <button className="tombol utama" disabled={menunggu4}>{menunggu4 ? "Memeriksa…" : "Masuk"}</button>
+          {pw.galat && <p role="alert" className="galat">{pw.galat}</p>}
+        </form>
+      ) : em.terkirim ? (
         <div className="kartu" role="status">
           <p className="info">Tautan masuk dikirim. Buka email-mu di browser ini lalu klik tautannya.</p>
         </div>
