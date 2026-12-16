@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sedang Offline · KisiCPNS</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F5F7FB; color: #0F172A; display: grid; place-items: center; min-height: 100dvh; padding: 20px; }
+    .kartu { max-width: 420px; width: 100%; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; text-align: center; }
+    h1 { font-size: 20px; margin: 12px 0 8px; }
+    p { font-size: 14px; color: #475569; margin: 0 0 18px; line-height: 1.5; }
+    button { width: 100%; min-height: 48px; border: none; border-radius: 12px; background: #1E40AF; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="kartu">
+    <img src="/icons/icon-192.png" alt="KisiCPNS" width="64" height="64" style="border-radius: 14px;" />
+    <h1>Kamu sedang offline</h1>
+    <p>Koneksi internet tidak terdeteksi. Periksa jaringan Wi-Fi atau data selulermu, lalu muat ulang halaman ini.</p>
+    <button onclick="location.reload()">Coba muat ulang</button>
+  </div>
+</body>
+</html>

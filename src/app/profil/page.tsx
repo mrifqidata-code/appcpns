@@ -42,6 +42,11 @@ async function Isi() {
             <button className="tombol bahaya ringkas" type="submit">Keluar</button>
           </form>
         </div>
+        <div className="baris-aksi" style={{ borderTop: "1px solid var(--garis-lembut)", paddingTop: 8 }}>
+          <a className="tautan" href="/hapus-akun" style={{ minHeight: 36, color: "var(--muted)" }}>
+            Minta penghapusan akun &amp; data →
+          </a>
+        </div>
       </section>
     </main>
   );
