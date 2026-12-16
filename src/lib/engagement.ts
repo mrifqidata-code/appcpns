@@ -237,7 +237,7 @@ export async function daftarBookmarkIds(uid: string): Promise<string[]> {
   return (data ?? []).map((r) => r.soal_id);
 }
 
-async function muatSoalDenganOpsi(soalIds: string[]): Promise<SoalLatihan[]> {
+async function muatSoalDenganOpsi(uid: string, soalIds: string[]): Promise<SoalLatihan[]> {
   if (soalIds.length === 0) return [];
   const db = admin();
   const [{ data: soalRows }, { data: opsiRows }] = await Promise.all([
@@ -259,6 +259,10 @@ async function muatSoalDenganOpsi(soalIds: string[]): Promise<SoalLatihan[]> {
       hasil.push({ soal_id: s.id, teks: s.teks, gambar_url: s.gambar_url, opsi });
     }
   }
+  if (hasil.length > 0) {
+    // Catat ke soal_disajikan agar RPC jawab_latihan memvalidasi soal yang disajikan lewat mode khusus
+    await db.from("soal_disajikan").insert(hasil.map((s) => ({ user_id: uid, soal_id: s.soal_id })));
+  }
   return hasil;
 }
 
@@ -277,7 +281,7 @@ export async function ambilSoalKhusus(uid: string, mode: "harian" | "salah" | "t
       .eq("user_id", uid)
       .order("dibuat_at", { ascending: false })
       .limit(10);
-    return muatSoalDenganOpsi((data ?? []).map((r) => r.soal_id));
+    return muatSoalDenganOpsi(uid, (data ?? []).map((r) => r.soal_id));
   }
 
   if (mode === "salah") {
@@ -296,7 +300,7 @@ export async function ambilSoalKhusus(uid: string, mode: "harian" | "salah" | "t
       if (salah) idsSalah.push(r.soal_id);
       if (idsSalah.length >= 10) break;
     }
-    return muatSoalDenganOpsi(idsSalah);
+    return muatSoalDenganOpsi(uid, idsSalah);
   }
 
   // mode === "harian": 2 TWK + 2 TIU + 1 TKP
@@ -322,5 +326,5 @@ export async function ambilSoalKhusus(uid: string, mode: "harian" | "salah" | "t
     return salin.slice(0, n);
   };
   const pilihan = [...acak(perSubtes.TWK, 2), ...acak(perSubtes.TIU, 2), ...acak(perSubtes.TKP, 1)];
-  return muatSoalDenganOpsi(pilihan);
+  return muatSoalDenganOpsi(uid, pilihan);
 }
