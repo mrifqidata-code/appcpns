@@ -2,13 +2,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IkonAnalitik, IkonBeranda, IkonLatihan, IkonProfil, IkonTryout } from "./Ikon";
 
 const TABS = [
-  { href: "/", label: "Beranda", ikon: "⌂" },
-  { href: "/latihan", label: "Latihan", ikon: "✎" },
-  { href: "/tryout", label: "Tryout", ikon: "⏱" },
-  { href: "/analitik", label: "Analitik", ikon: "◔" },
-  { href: "/profil", label: "Profil", ikon: "☺" },
+  { href: "/", label: "Beranda", Ikon: IkonBeranda },
+  { href: "/latihan", label: "Latihan", Ikon: IkonLatihan },
+  { href: "/tryout", label: "Tryout", Ikon: IkonTryout },
+  { href: "/analitik", label: "Analitik", Ikon: IkonAnalitik },
+  { href: "/profil", label: "Profil", Ikon: IkonProfil },
 ];
 
 const RUTE_AKTIF = ["/latihan", "/tryout", "/analitik", "/profil", "/langganan"];
@@ -18,17 +19,20 @@ function IsiNav({ paksaTampil }: { paksaTampil: boolean }) {
   if (pathname.startsWith("/tryout/ujian") || pathname.startsWith("/admin") || pathname.startsWith("/masuk")) {
     return null;
   }
+  if (!paksaTampil && pathname === "/") return null;
   const bolehTampil = paksaTampil || RUTE_AKTIF.some((r) => pathname === r || pathname.startsWith(`${r}/`));
   if (!bolehTampil) return null;
 
   return (
     <nav className="bottom-nav" aria-label="Navigasi bawah">
-      {TABS.map((t) => {
-        const aktif = t.href === "/" ? pathname === "/" : pathname === t.href || pathname.startsWith(`${t.href}/`);
+      {TABS.map(({ href, label, Ikon }) => {
+        const aktif = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
         return (
-          <Link key={t.href} href={t.href} className={`bottom-nav-item ${aktif ? "aktif" : ""}`} aria-current={aktif ? "page" : undefined}>
-            <span className="bottom-nav-ikon" aria-hidden="true">{t.ikon}</span>
-            <span>{t.label}</span>
+          <Link key={href} href={href} className={`bottom-nav-item ${aktif ? "aktif" : ""}`} aria-current={aktif ? "page" : undefined}>
+            <span className="bottom-nav-ikon">
+              <Ikon ukuran={20} />
+            </span>
+            <span>{label}</span>
           </Link>
         );
       })}

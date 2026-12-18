@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IkonKembali } from "./Ikon";
 
 type Props = {
   judul: string;
@@ -11,7 +12,8 @@ export default function HeaderHalaman({ judul, kembaliHref = "/", kembaliLabel =
   return (
     <header className="header-halaman">
       <Link className="kembali" href={kembaliHref}>
-        <span aria-hidden="true">←</span> {kembaliLabel}
+        <IkonKembali ukuran={18} />
+        <span>{kembaliLabel}</span>
       </Link>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1>{judul}</h1>

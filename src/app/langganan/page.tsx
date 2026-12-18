@@ -39,7 +39,7 @@ async function Isi({ searchParams }: PageProps<"/langganan">) {
   const infoSinkron = typeof sinkron === "string" ? PESAN_SINKRON[sinkron] : undefined;
 
   return (
-    <main>
+    <>
       <HeaderHalaman judul="Langganan" />
       {status === "selesai" && (
         <div className="kartu" style={{ marginBottom: 12 }} role="status">
@@ -99,10 +99,16 @@ async function Isi({ searchParams }: PageProps<"/langganan">) {
           ))}
         </section>
       )}
-    </main>
+    </>
   );
 }
 
 export default function Langganan(props: PageProps<"/langganan">) {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi {...props} /></Suspense>;
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Isi {...props} />
+      </Suspense>
+    </main>
+  );
 }

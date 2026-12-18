@@ -53,13 +53,19 @@ async function Isi({ params }: PageProps<"/latihan/[slug]">) {
       : await ambilSoal(user.id, slug).catch(() => []);
 
   return (
-    <main>
+    <>
       <HeaderHalaman judul={judul} eyebrow={eyebrow} kembaliHref="/latihan" kembaliLabel="Daftar latihan" />
       <Sesi slug={slug} awal={awal} sisaAwal={kuota.sisa} bookmarkAwal={bookmarkAwal} pesanKosong={khusus?.kosong} />
-    </main>
+    </>
   );
 }
 
 export default function Halaman(props: PageProps<"/latihan/[slug]">) {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi {...props} /></Suspense>;
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Isi {...props} />
+      </Suspense>
+    </main>
+  );
 }

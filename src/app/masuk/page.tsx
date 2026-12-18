@@ -9,14 +9,29 @@ async function Isi({ searchParams }: PageProps<"/masuk">) {
   if (await penggunaSaatIni()) redirect("/");
   const { galat } = await searchParams;
   return (
-    <main>
+    <>
       <HeaderHalaman judul="Masuk ke KisiCPNS" />
+      <div className="kartu" style={{ marginBottom: 14 }}>
+        <div className="logo-baris">
+          <img src="/icons/icon-192.png" alt="Logo KisiCPNS" className="logo-ikon" width={44} height={44} />
+          <div>
+            <strong>Satu akun untuk semua progresmu</strong>
+            <p className="muted" style={{ margin: 0 }}>Simpan riwayat latihan, bookmark soal, dan skor tryout.</p>
+          </div>
+        </div>
+      </div>
       {galat && <p role="alert" className="galat" style={{ marginBottom: 12 }}>Gagal masuk. Coba lagi.</p>}
       <FormMasuk google={masukGoogle} />
-    </main>
+    </>
   );
 }
 
 export default function Masuk(props: PageProps<"/masuk">) {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi {...props} /></Suspense>;
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Isi {...props} />
+      </Suspense>
+    </main>
+  );
 }

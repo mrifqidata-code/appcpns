@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { IkonBagikan } from "@/app/Ikon";
 
 export default function TombolBagikan({
   paket,
@@ -29,7 +30,7 @@ export default function TombolBagikan({
       }
       if (typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard.writeText(`${teks}\n${window.location.origin}`);
-        setStatus("Ringkasan skor disalin!");
+        setStatus("Disalin!");
         setTimeout(() => setStatus(null), 2500);
       }
     } catch {
@@ -38,8 +39,9 @@ export default function TombolBagikan({
   };
 
   return (
-    <button type="button" className="tombol ringkas" onClick={bagikan}>
-      {status ?? "Bagikan hasil"}
+    <button type="button" className="tombol ringkas ikon-teks" onClick={bagikan}>
+      <IkonBagikan ukuran={15} />
+      <span>{status ?? "Bagikan hasil"}</span>
     </button>
   );
 }

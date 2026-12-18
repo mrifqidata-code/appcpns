@@ -9,15 +9,21 @@ import { hitungAmbang } from "@/lib/engagement-hitung";
 import { keluarAksi } from "./masuk/actions";
 import PratinjauSoal from "./PratinjauSoal";
 import BottomNav from "./BottomNav";
+import { IkonApi, IkonBookmark, IkonLatihan, IkonAnalitik, IkonTryout, IkonUlang } from "./Ikon";
 
 async function Isi() {
   const user = await penggunaSaatIni();
   if (!user) {
     return (
-      <main>
+      <>
         <div className="kartu kartu-hero">
-          <span className="lencana brand" style={{ alignSelf: "flex-start" }}>Persiapan SKD CPNS</span>
-          <h1 style={{ color: "var(--brand)", marginBottom: 0 }}>KisiCPNS</h1>
+          <div className="logo-baris">
+            <img src="/icons/icon-192.png" alt="Logo KisiCPNS" className="logo-ikon" width={44} height={44} />
+            <div>
+              <span className="lencana brand">Persiapan SKD CPNS</span>
+              <h1 style={{ color: "var(--brand)", margin: "4px 0 0" }}>KisiCPNS</h1>
+            </div>
+          </div>
           <p className="muted" style={{ margin: 0 }}>
             Tahu persis berapa poin lagi ke ambang batas SKD, dan latihan apa yang paling cepat menutupnya.
           </p>
@@ -43,9 +49,9 @@ async function Isi() {
         </div>
 
         <p className="catatan-hukum">
-          <Link href="/syarat">Syarat Layanan</Link> · <Link href="/privasi">Kebijakan Privasi</Link>
+          <Link href="/syarat">Syarat Layanan</Link> · <Link href="/privasi">Kebijakan Privasi</Link> · <Link href="/hapus-akun">Hapus Akun</Link>
         </p>
-      </main>
+      </>
     );
   }
 
@@ -61,18 +67,22 @@ async function Isi() {
   const targetTercapai = ringkas.soalHariIni >= ringkas.targetHarian;
 
   return (
-    <main>
+    <>
       <header className="header-halaman">
         <div className="baris-aksi">
-          <p className="eyebrow" style={{ margin: 0 }}>KisiCPNS</p>
+          <div className="ikon-teks">
+            <img src="/icons/icon-192.png" alt="" aria-hidden="true" width={26} height={26} style={{ borderRadius: 7 }} />
+            <p className="eyebrow" style={{ margin: 0 }}>KisiCPNS</p>
+          </div>
           <span
-            className={`lencana ${ringkas.streak > 0 ? "peringatan" : "netral"}`}
+            className={`lencana ikon-teks ${ringkas.streak > 0 ? "peringatan" : "netral"}`}
             title={ringkas.aktifHariIni ? "Streak hari ini sudah terjaga" : "Kerjakan 1 soal hari ini untuk menjaga streak"}
           >
-            {ringkas.streak > 0 ? `🔥 Streak ${ringkas.streak} hari` : "Mulai streak hari ini"}
+            <IkonApi ukuran={14} />
+            <span>{ringkas.streak > 0 ? `Streak ${ringkas.streak} hari` : "Mulai streak"}</span>
           </span>
         </div>
-        <h1 style={{ marginTop: 4 }}>Hai, {p?.nama ?? "peserta"}</h1>
+        <h1 style={{ marginTop: 6 }}>Hai, {p?.nama ?? "peserta"}</h1>
         {p?.formasi_incaran ? (
           <div className="baris-aksi" style={{ justifyContent: "flex-start", gap: 8 }}>
             {hari !== null && (
@@ -193,7 +203,7 @@ async function Isi() {
               })}
             </div>
             <Link className="tautan" href={`/tryout/hasil/${ringkas.tryoutTerakhir.attempt_id}`} style={{ minHeight: 36 }}>
-              Lihat ulasan & pembahasan →
+              Lihat ulasan &amp; pembahasan →
             </Link>
           </>
         ) : (
@@ -209,28 +219,45 @@ async function Isi() {
       {/* Pintasan Cepat */}
       <nav className="grid-menu" aria-label="Menu utama">
         <Link className="kartu-menu" href="/latihan">
-          <strong>Latihan Topik</strong>
+          <span className="ikon-teks" style={{ color: "var(--brand)" }}>
+            <IkonLatihan ukuran={16} />
+            <strong style={{ color: "var(--fg)" }}>Latihan Topik</strong>
+          </span>
           <span className="muted">20 sub-topik SKD</span>
         </Link>
         <Link className="kartu-menu" href="/tryout">
-          <strong>Tryout SKD</strong>
+          <span className="ikon-teks" style={{ color: "var(--brand)" }}>
+            <IkonTryout ukuran={16} />
+            <strong style={{ color: "var(--fg)" }}>Tryout SKD</strong>
+          </span>
           <span className="muted">7 paket × 110 soal</span>
         </Link>
         <Link className="kartu-menu" href="/latihan/salah">
-          <strong>Ulangi Salah</strong>
+          <span className="ikon-teks" style={{ color: "var(--bahaya)" }}>
+            <IkonUlang ukuran={16} />
+            <strong style={{ color: "var(--fg)" }}>Ulangi Salah</strong>
+          </span>
           <span className="muted">{ringkas.jumlahSoalSalah} soal perlu diulang</span>
         </Link>
         <Link className="kartu-menu" href="/latihan/tersimpan">
-          <strong>Tersimpan</strong>
+          <span className="ikon-teks" style={{ color: "var(--peringatan)" }}>
+            <IkonBookmark ukuran={16} terisi />
+            <strong style={{ color: "var(--fg)" }}>Tersimpan</strong>
+          </span>
           <span className="muted">{ringkas.jumlahBookmark} bookmark</span>
         </Link>
         <Link className="kartu-menu" href="/analitik">
-          <strong>Analitik</strong>
-          <span className="muted">Tren & peta lemah</span>
+          <span className="ikon-teks" style={{ color: "var(--sukses)" }}>
+            <IkonAnalitik ukuran={16} />
+            <strong style={{ color: "var(--fg)" }}>Analitik</strong>
+          </span>
+          <span className="muted">Tren &amp; peta lemah</span>
         </Link>
         <Link className="kartu-menu" href="/langganan">
-          <strong>Langganan</strong>
-          <span className="muted">Tier: {ringkas.tier}</span>
+          <span className="ikon-teks" style={{ color: "var(--brand)" }}>
+            <strong style={{ color: "var(--fg)" }}>Langganan</strong>
+          </span>
+          <span className="muted" style={{ textTransform: "capitalize" }}>Tier: {ringkas.tier}</span>
         </Link>
       </nav>
 
@@ -249,10 +276,16 @@ async function Isi() {
         </form>
       </footer>
       <BottomNav paksaTampil />
-    </main>
+    </>
   );
 }
 
 export default function Home() {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi /></Suspense>;
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Isi />
+      </Suspense>
+    </main>
+  );
 }

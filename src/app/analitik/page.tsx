@@ -20,7 +20,7 @@ async function Isi() {
 
   if (a.status === "terkunci") {
     return (
-      <main>
+      <>
         <HeaderHalaman judul="Analitik" />
 
         {/* Freemium Teaser: tetap beri nilai dasar ke user */}
@@ -62,7 +62,7 @@ async function Isi() {
           </p>
           <Link className="tombol utama" href="/langganan">Lihat paket Pro</Link>
         </section>
-      </main>
+      </>
     );
   }
 
@@ -72,7 +72,7 @@ async function Isi() {
     .map((t, idx) => ({ label: `#${idx + 1}`, total: t.total, lulus: t.lulus }));
 
   return (
-    <main>
+    <>
       <HeaderHalaman judul="Analitik" />
       {titikGrafik.length > 0 && (
         <section className="kolom">
@@ -118,10 +118,16 @@ async function Isi() {
           );
         })}
       </section>
-    </main>
+    </>
   );
 }
 
 export default function Analitik() {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi /></Suspense>;
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Isi />
+      </Suspense>
+    </main>
+  );
 }

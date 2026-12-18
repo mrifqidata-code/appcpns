@@ -13,6 +13,7 @@ import {
 } from "./actions";
 import TeksOpsi from "@/app/TeksOpsi";
 import { panahRadio, tabRadio } from "@/app/panahRadio";
+import { IkonBookmark } from "@/app/Ikon";
 
 type Opsi = { id: string; label: string; teks: string };
 type Soal = { soal_id: string; teks: string; gambar_url: string | null; opsi: Opsi[] };
@@ -237,11 +238,12 @@ export default function Sesi({
         </div>
         <button
           type="button"
-          className={`tombol ringkas ${tersimpan ? "ragu aktif" : ""}`}
+          className={`tombol ringkas ikon-teks ${tersimpan ? "ragu aktif" : ""}`}
           onClick={toggleBookmark}
           aria-pressed={tersimpan}
         >
-          {tersimpan ? "★ Tersimpan" : "☆ Simpan"}
+          <IkonBookmark ukuran={15} terisi={tersimpan} />
+          <span>{tersimpan ? "Tersimpan" : "Simpan"}</span>
         </button>
       </div>
       <div className="soal">{soal.teks.split("\n").map((b, n) => <p key={n}>{b}</p>)}</div>

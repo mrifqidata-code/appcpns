@@ -25,7 +25,7 @@ async function Isi() {
   }
   const identitas = user.email ?? user.phone ?? "Akun terdaftar";
   return (
-    <main>
+    <>
       <HeaderHalaman judul="Target kamu" />
       <FormProfil
         awal={{ formasi_incaran: p?.formasi_incaran ?? "", jenis_formasi: p?.jenis_formasi ?? "umum", jenjang: p?.jenjang ?? "", tanggal_ujian_target: p?.tanggal_ujian_target ?? "" }}
@@ -48,10 +48,16 @@ async function Isi() {
           </a>
         </div>
       </section>
-    </main>
+    </>
   );
 }
 
 export default function Profil() {
-  return <Suspense fallback={<main><p className="muted">Memuat…</p></main>}><Isi /></Suspense>;
+  return (
+    <main>
+      <Suspense fallback={<p className="muted">Memuat…</p>}>
+        <Isi />
+      </Suspense>
+    </main>
+  );
 }
