@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { asalSitus } from "@/lib/asal";
 import { buatCheckoutGateway, sinkronStatusGateway } from "@/lib/pembayaran";
+import { mayarTerkonfigurasi } from "@/lib/mayar";
 import { tripayTerkonfigurasi } from "@/lib/tripay";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
@@ -14,12 +15,13 @@ export async function bayarAksi(paketId: string) {
   let url: string | null = null;
   let galat = "";
   try {
+    const db = admin();
     const [t, asal, { data: profil }] = await Promise.all([
-      rpc<{ order_id: string; nominal: number; nama: string }>("buat_transaksi", { uid: u.id, p_paket: paketId }),
+      rpc<{ transaksi_id: string; order_id: string; nominal: number; nama: string }>("buat_transaksi", { uid: u.id, p_paket: paketId }),
       asalSitus(),
-      admin().from("profil").select("nama, no_hp").eq("user_id", u.id).maybeSingle(),
+      db.from("profil").select("nama, no_hp").eq("user_id", u.id).maybeSingle(),
     ]);
-    url = await buatCheckoutGateway({
+    const checkout = await buatCheckoutGateway({
       orderId: t.order_id,
       nominal: t.nominal,
       namaPaket: t.nama,
@@ -28,6 +30,10 @@ export async function bayarAksi(paketId: string) {
       noHp: profil?.no_hp ?? u.phone,
       asal,
     });
+    if (checkout.refMetode && t.transaksi_id) {
+      await db.from("transaksi").update({ metode: checkout.refMetode }).eq("id", t.transaksi_id);
+    }
+    url = checkout.url;
   } catch (e) {
     galat = e instanceof Error ? e.message : "gagal";
   }
@@ -38,12 +44,12 @@ export async function bayarAksi(paketId: string) {
 export async function cekStatusAksi() {
   const u = await penggunaSaatIni();
   if (!u) redirect("/masuk");
-  const adaGateway = Boolean(process.env.MIDTRANS_SERVER_KEY?.trim()) || tripayTerkonfigurasi();
+  const adaGateway = Boolean(process.env.MIDTRANS_SERVER_KEY?.trim()) || tripayTerkonfigurasi() || mayarTerkonfigurasi();
   if (!adaGateway) redirect("/langganan?galat=pembayaran_belum_dikonfigurasi");
 
   const { data: tertunda } = await admin()
     .from("transaksi")
-    .select("gateway_ref")
+    .select("gateway_ref, metode")
     .eq("user_id", u.id)
     .eq("status", "menunggu")
     .not("gateway_ref", "is", null)
@@ -56,7 +62,7 @@ export async function cekStatusAksi() {
   for (const row of tertunda ?? []) {
     const orderId = row.gateway_ref;
     if (!orderId) continue;
-    const status = await sinkronStatusGateway(orderId);
+    const status = await sinkronStatusGateway(orderId, row.metode);
     if (!status) continue;
     try {
       await rpc("proses_pembayaran", {
