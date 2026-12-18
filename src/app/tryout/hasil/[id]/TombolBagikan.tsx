@@ -19,7 +19,7 @@ export default function TombolBagikan({
 }) {
   const [status, setStatus] = useState<string | null>(null);
 
-  const teks = `Hasil ${paket} di KisiCPNS: ${total} poin (TWK ${twk} · TIU ${tiu} · TKP ${tkp}) — ${lulus ? "Lolos Ambang Batas!" : "Terus berlatih menuju ambang batas SKD!"}`;
+  const teks = `Hasil ${paket} di KisiCPNS: ${total} poin (TWK ${twk} · TIU ${tiu} · TKP ${tkp}), ${lulus ? "Lolos Ambang Batas!" : "Terus berlatih menuju ambang batas SKD!"}`;
 
   const bagikan = async () => {
     try {

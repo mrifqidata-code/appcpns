@@ -8,43 +8,50 @@ import { ringkasanBeranda } from "@/lib/engagement";
 import { hitungAmbang } from "@/lib/engagement-hitung";
 import { keluarAksi } from "./masuk/actions";
 import PratinjauSoal from "./PratinjauSoal";
-import BottomNav from "./BottomNav";
-import { IkonApi, IkonBookmark, IkonLatihan, IkonAnalitik, IkonTryout, IkonUlang } from "./Ikon";
+import BottomNav, { SideRail } from "./BottomNav";
+import { IkonApi, IkonBookmark, IkonLatihan, IkonTryout, IkonUlang } from "./Ikon";
 
 async function Isi() {
   const user = await penggunaSaatIni();
   if (!user) {
     return (
       <>
-        <div className="kartu kartu-hero">
-          <div className="logo-baris">
-            <img src="/icons/icon-192.png" alt="Logo KisiCPNS" className="logo-ikon" width={44} height={44} />
-            <div>
-              <span className="lencana brand">Persiapan SKD CPNS</span>
-              <h1 style={{ color: "var(--brand)", margin: "4px 0 0" }}>KisiCPNS</h1>
+        <div className="grid-tamu">
+          <div className="kartu kartu-hero aktif">
+            <div className="logo-baris">
+              <img
+                src="/icons/icon-192.png"
+                alt="Logo KisiCPNS"
+                className="logo-ikon"
+                width={48}
+                height={48}
+                fetchPriority="high"
+              />
+              <div>
+                <h1 style={{ color: "var(--brand)", margin: 0 }}>KisiCPNS</h1>
+                <p className="muted" style={{ margin: 0 }}>Latihan dan Simulasi CAT SKD CPNS</p>
+              </div>
             </div>
+            <p style={{ margin: 0 }}>
+              Tahu persis berapa poin lagi ke ambang batas SKD, dan latihan apa yang paling cepat menutupnya.
+            </p>
+            <div className="grid-stat">
+              <div className="stat-mini">
+                <strong>780</strong>
+                <span className="muted">Soal terbit</span>
+              </div>
+              <div className="stat-mini">
+                <strong>7 Paket</strong>
+                <span className="muted">CAT 110 soal</span>
+              </div>
+              <div className="stat-mini">
+                <strong>3 Subtes</strong>
+                <span className="muted">TWK · TIU · TKP</span>
+              </div>
+            </div>
+            <Link className="tombol utama" href="/masuk">Masuk atau daftar gratis</Link>
           </div>
-          <p className="muted" style={{ margin: 0 }}>
-            Tahu persis berapa poin lagi ke ambang batas SKD, dan latihan apa yang paling cepat menutupnya.
-          </p>
-          <div className="grid-stat">
-            <div className="stat-mini">
-              <strong>780+</strong>
-              <span className="muted">Soal terkurasi</span>
-            </div>
-            <div className="stat-mini">
-              <strong>7 Paket</strong>
-              <span className="muted">CAT 110 soal</span>
-            </div>
-            <div className="stat-mini">
-              <strong>3 Subtes</strong>
-              <span className="muted">TWK · TIU · TKP</span>
-            </div>
-          </div>
-          <Link className="tombol utama" href="/masuk">Masuk atau daftar gratis</Link>
-        </div>
 
-        <div style={{ marginTop: 16 }}>
           <PratinjauSoal />
         </div>
 
@@ -68,6 +75,7 @@ async function Isi() {
 
   return (
     <>
+      <SideRail paksaTampil />
       <header className="header-halaman">
         <div className="baris-aksi">
           <div className="ikon-teks">
@@ -95,71 +103,72 @@ async function Isi() {
         ) : (
           <div className="baris-aksi" style={{ justifyContent: "flex-start", gap: 8 }}>
             <span className="muted">Target formasi belum diatur.</span>
-            <Link className="tautan" href="/profil" style={{ minHeight: 0 }}>Atur sekarang →</Link>
+            <Link className="tautan" href="/profil" style={{ minHeight: 0 }}>Atur sekarang</Link>
           </div>
         )}
       </header>
 
-      {/* Kartu Target Harian */}
-      <section className="kartu" style={{ marginBottom: 14 }}>
-        <div className="baris-aksi">
-          <strong>Target belajar hari ini</strong>
-          <span className={`lencana ${targetTercapai ? "sukses" : "brand"}`}>
-            {ringkas.soalHariIni} / {ringkas.targetHarian} soal
-          </span>
-        </div>
-        <div
-          className="progress-wrap"
-          role="progressbar"
-          aria-label="Progres target belajar harian"
-          aria-valuenow={ringkas.soalHariIni}
-          aria-valuemin={0}
-          aria-valuemax={ringkas.targetHarian}
-        >
-          <div className={`progress-bar ${targetTercapai ? "sukses" : ""}`} style={{ width: `${persenHarian}%` }} />
-        </div>
-        <p className="muted" style={{ margin: 0 }}>
-          {targetTercapai
-            ? "Target harian tercapai! Konsistensi ini bikin skor SKD makin stabil."
-            : ringkas.soalHariIni === 0
-              ? "Coba 5 soal cepat hari ini agar ritme belajarmu tetap terjaga."
-              : `Tinggal ${ringkas.targetHarian - ringkas.soalHariIni} soal lagi untuk menuntaskan target hari ini.`}
-        </p>
-      </section>
+      {/* Baris Utama Dashboard: Fokus Berikutnya + Target Harian */}
+      <div className="grid-dashboard" style={{ marginBottom: 14 }}>
+        {ringkas.tryoutBerjalan ? (
+          <section className="kartu aktif">
+            <div className="baris-aksi">
+              <strong>Tryout sedang berjalan</strong>
+              <span className="lencana peringatan">Lanjutkan</span>
+            </div>
+            <p className="muted" style={{ margin: 0 }}>{ringkas.tryoutBerjalan.paket} menunggu untuk diselesaikan.</p>
+            <Link className="tombol utama" href={`/tryout/ujian/${ringkas.tryoutBerjalan.attempt_id}`} style={{ marginTop: "auto" }}>
+              Lanjutkan tryout sekarang
+            </Link>
+          </section>
+        ) : ringkas.rekomendasi ? (
+          <section className="kartu aktif">
+            <div className="baris-aksi">
+              <strong>Fokus latihan berikutnya</strong>
+              <span className="lencana brand">{ringkas.rekomendasi.subtes_kode}</span>
+            </div>
+            <p className="muted" style={{ margin: 0 }}>
+              {ringkas.rekomendasi.dijawab > 0 && ringkas.rekomendasi.persen !== null
+                ? `${ringkas.rekomendasi.nama} baru ${ringkas.rekomendasi.persen}% (${ringkas.rekomendasi.dijawab} soal). Latih lagi untuk dongkrak skor.`
+                : `Mulai dari ${ringkas.rekomendasi.nama} (${ringkas.rekomendasi.jumlah} soal tersedia).`}
+            </p>
+            <div className="baris-tombol" style={{ marginTop: "auto" }}>
+              <Link className="tombol utama" href={`/latihan/${ringkas.rekomendasi.slug}`}>
+                Latih {ringkas.rekomendasi.nama}
+              </Link>
+              <Link className="tombol" href="/latihan/harian">
+                Tantangan 5 soal
+              </Link>
+            </div>
+          </section>
+        ) : null}
 
-      {/* CTA Utama: Fokus Berikutnya */}
-      {ringkas.tryoutBerjalan ? (
-        <section className="kartu aktif" style={{ marginBottom: 14 }}>
+        <section className="kartu">
           <div className="baris-aksi">
-            <strong>Tryout sedang berjalan</strong>
-            <span className="lencana peringatan">Lanjutkan</span>
+            <strong>Target belajar hari ini</strong>
+            <span className={`lencana ${targetTercapai ? "sukses" : "brand"}`}>
+              {ringkas.soalHariIni} / {ringkas.targetHarian} soal
+            </span>
           </div>
-          <p className="muted" style={{ margin: 0 }}>{ringkas.tryoutBerjalan.paket} menunggu untuk diselesaikan.</p>
-          <Link className="tombol utama" href={`/tryout/ujian/${ringkas.tryoutBerjalan.attempt_id}`}>
-            Lanjutkan tryout sekarang
-          </Link>
-        </section>
-      ) : ringkas.rekomendasi ? (
-        <section className="kartu aktif" style={{ marginBottom: 14 }}>
-          <div className="baris-aksi">
-            <strong>Fokus latihan berikutnya</strong>
-            <span className="lencana brand">{ringkas.rekomendasi.subtes_kode}</span>
+          <div
+            className="progress-wrap"
+            role="progressbar"
+            aria-label="Progres target belajar harian"
+            aria-valuenow={ringkas.soalHariIni}
+            aria-valuemin={0}
+            aria-valuemax={ringkas.targetHarian}
+          >
+            <div className={`progress-bar ${targetTercapai ? "sukses" : ""}`} style={{ width: `${persenHarian}%` }} />
           </div>
           <p className="muted" style={{ margin: 0 }}>
-            {ringkas.rekomendasi.dijawab > 0 && ringkas.rekomendasi.persen !== null
-              ? `${ringkas.rekomendasi.nama} baru ${ringkas.rekomendasi.persen}% (${ringkas.rekomendasi.dijawab} soal). Latih lagi untuk dongkrak skor.`
-              : `Mulai dari ${ringkas.rekomendasi.nama} (${ringkas.rekomendasi.jumlah} soal tersedia).`}
+            {targetTercapai
+              ? "Target harian tercapai! Konsistensi ini bikin skor SKD makin stabil."
+              : ringkas.soalHariIni === 0
+                ? "Coba 5 soal cepat hari ini agar ritme belajarmu tetap terjaga."
+                : `Tinggal ${ringkas.targetHarian - ringkas.soalHariIni} soal lagi untuk menuntaskan target hari ini.`}
           </p>
-          <div className="baris-tombol">
-            <Link className="tombol utama" href={`/latihan/${ringkas.rekomendasi.slug}`}>
-              Latih {ringkas.rekomendasi.nama}
-            </Link>
-            <Link className="tombol" href="/latihan/harian">
-              Tantangan 5 soal
-            </Link>
-          </div>
         </section>
-      ) : null}
+      </div>
 
       {/* Kartu Kesiapan SKD (Passing Grade Tracker) */}
       <section className="kartu" style={{ marginBottom: 14 }}>
@@ -203,7 +212,7 @@ async function Isi() {
               })}
             </div>
             <Link className="tautan" href={`/tryout/hasil/${ringkas.tryoutTerakhir.attempt_id}`} style={{ minHeight: 36 }}>
-              Lihat ulasan &amp; pembahasan →
+              Lihat ulasan dan pembahasan
             </Link>
           </>
         ) : (
@@ -217,7 +226,7 @@ async function Isi() {
       </section>
 
       {/* Pintasan Cepat */}
-      <nav className="grid-menu" aria-label="Menu utama">
+      <nav className="grid-menu" aria-label="Pintasan belajar">
         <Link className="kartu-menu" href="/latihan">
           <span className="ikon-teks" style={{ color: "var(--brand)" }}>
             <IkonLatihan ukuran={16} />
@@ -245,19 +254,6 @@ async function Isi() {
             <strong style={{ color: "var(--fg)" }}>Tersimpan</strong>
           </span>
           <span className="muted">{ringkas.jumlahBookmark} bookmark</span>
-        </Link>
-        <Link className="kartu-menu" href="/analitik">
-          <span className="ikon-teks" style={{ color: "var(--sukses)" }}>
-            <IkonAnalitik ukuran={16} />
-            <strong style={{ color: "var(--fg)" }}>Analitik</strong>
-          </span>
-          <span className="muted">Tren &amp; peta lemah</span>
-        </Link>
-        <Link className="kartu-menu" href="/langganan">
-          <span className="ikon-teks" style={{ color: "var(--brand)" }}>
-            <strong style={{ color: "var(--fg)" }}>Langganan</strong>
-          </span>
-          <span className="muted" style={{ textTransform: "capitalize" }}>Tier: {ringkas.tier}</span>
         </Link>
       </nav>
 

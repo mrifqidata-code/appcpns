@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
-import BottomNav from "./BottomNav";
+import BottomNav, { SideRail } from "./BottomNav";
 import InitTampilan from "./InitTampilan";
 import DaftarSw from "./DaftarSw";
 
@@ -32,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <InitTampilan />
         <DaftarSw />
+        <SideRail />
         {children}
         <BottomNav />
       </body>

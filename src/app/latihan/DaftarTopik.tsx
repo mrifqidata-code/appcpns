@@ -4,9 +4,9 @@ import { useState } from "react";
 import type { ProgresTopik } from "@/lib/engagement-hitung";
 
 const NAMA_SUBTES: Record<string, string> = {
-  TWK: "TWK — Tes Wawasan Kebangsaan",
-  TIU: "TIU — Tes Intelegensi Umum",
-  TKP: "TKP — Tes Karakteristik Pribadi",
+  TWK: "TWK: Tes Wawasan Kebangsaan",
+  TIU: "TIU: Tes Intelegensi Umum",
+  TKP: "TKP: Tes Karakteristik Pribadi",
 };
 
 const PIL_SUBTES = [
