@@ -86,7 +86,11 @@ export default function DaftarPaket({
                   label={p.percobaan ? "Kerjakan lagi" : "Mulai tryout"}
                 />
               ) : p.status === "terkunci" ? (
-                <Link className="tombol" href="/langganan">Terkunci · Buka dengan {tier.teks}</Link>
+                <Link className="tombol" href="/langganan">
+                  {p.min_tier === "gratis"
+                    ? "Kuota gratis terpakai · Upgrade Premium"
+                    : `Terkunci · Buka dengan ${tier.teks}`}
+                </Link>
               ) : (
                 <div className="tombol mati" role="note">{INFO[p.status]}</div>
               )}
