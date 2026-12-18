@@ -5,6 +5,7 @@ import { ambilSoalKhusus, daftarBookmarkIds } from "@/lib/engagement";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import Sesi from "./Sesi";
 
 const MODE_KHUSUS: Record<string, { judul: string; eyebrow: string; kosong: string }> = {
@@ -63,7 +64,7 @@ async function Isi({ params }: PageProps<"/latihan/[slug]">) {
 export default function Halaman(props: PageProps<"/latihan/[slug]">) {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat soal latihan" />}>
         <Isi {...props} />
       </Suspense>
     </main>

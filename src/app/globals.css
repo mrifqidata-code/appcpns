@@ -365,9 +365,13 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
 .admin { max-width: 720px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 
-/* Umpan balik sentuh, hover desktop, dan fokus keyboard */
-.tombol, .opsi, .nomor, .baris, .tautan, .kembali {
-  transition: background-color .12s, border-color .12s, color .12s, transform .12s;
+/* Umpan balik sentuh, hover desktop, dan fokus keyboard (transisi halus, tidak kaku) */
+.tombol, .opsi, .nomor, .baris, .tautan, .kembali, .pil, .kartu-menu, .side-link, .bottom-nav-item {
+  transition: background-color .18s cubic-bezier(.22, 1, .36, 1),
+              border-color .18s cubic-bezier(.22, 1, .36, 1),
+              color .18s cubic-bezier(.22, 1, .36, 1),
+              box-shadow .18s cubic-bezier(.22, 1, .36, 1),
+              transform .16s cubic-bezier(.22, 1, .36, 1);
 }
 @media (hover: hover) {
   .tombol:not(:disabled):not(.mati):hover { background-color: var(--permukaan-hover); border-color: var(--fg); }
@@ -382,9 +386,16 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   .nomor:hover { filter: brightness(.94); }
   .tautan:hover, .kembali:hover { color: var(--brand); text-decoration: underline; }
 }
-.tombol:not(:disabled):not(.mati):active, .opsi:not(:disabled):active, .nomor:active, .baris:not(.mati):active {
-  transform: scale(.98);
+.tombol:not(:disabled):not(.mati):active, .opsi:not(:disabled):active, .nomor:active, .baris:not(.mati):active, .pil:active, .kartu-menu:active {
+  transform: scale(.975);
+}
+.tombol:not(:disabled):not(.mati):active, .opsi:not(:disabled):active, .baris:not(.mati):active {
   background-color: var(--garis-lembut);
+}
+.opsi.dipilih {
+  border-color: var(--brand);
+  background: var(--brand-bg);
+  box-shadow: 0 0 0 1px var(--brand);
 }
 .tombol.utama:not(:disabled):active { background-color: var(--brand-tekan); }
 .tombol.gelap:not(:disabled):active { background-color: var(--gelap-tekan); }
@@ -558,7 +569,10 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animasi-masuk { animation: masukHalus .2s ease-out; }
+.animasi-masuk { animation: masukHalus .22s cubic-bezier(.22, 1, .36, 1); }
+.header-halaman, .kartu, .grid-menu, .grid-dashboard, .grid-tamu {
+  animation: masukHalus .2s cubic-bezier(.22, 1, .36, 1);
+}
 
 /* Bottom Navigation Bar */
 .bottom-nav {
@@ -593,7 +607,7 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 }
 .bottom-nav-ikon { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
 .bottom-nav-item.aktif { color: var(--brand); font-weight: 600; }
-.bottom-nav-item.aktif::before {
+.bottom-nav-item::before {
   content: "";
   position: absolute;
   top: 0;
@@ -601,6 +615,11 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
   height: 3px;
   border-radius: 0 0 3px 3px;
   background: var(--brand);
+  transform: scaleX(0);
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+.bottom-nav-item.aktif::before {
+  transform: scaleX(1);
 }
 @media (min-width: 768px) {
   .bottom-nav {

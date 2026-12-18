@@ -69,6 +69,7 @@ function IsiShell({
               <Link
                 key={href}
                 href={href}
+                prefetch={true}
                 className={`side-link ${aktif ? "aktif" : ""}`}
                 aria-current={aktif ? "page" : undefined}
               >
@@ -85,6 +86,7 @@ function IsiShell({
               <Link
                 key={href}
                 href={href}
+                prefetch={true}
                 className={`side-link ${aktif ? "aktif" : ""}`}
                 aria-current={aktif ? "page" : undefined}
               >
@@ -95,6 +97,7 @@ function IsiShell({
           })}
           <Link
             href="/langganan"
+            prefetch={true}
             className={`side-link ${pathname === "/langganan" ? "aktif" : ""}`}
             aria-current={pathname === "/langganan" ? "page" : undefined}
           >
@@ -114,6 +117,7 @@ function IsiShell({
           <Link
             key={href}
             href={href}
+            prefetch={true}
             className={`bottom-nav-item ${aktif ? "aktif" : ""}`}
             aria-current={aktif ? "page" : undefined}
           >

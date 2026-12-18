@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import FormMasuk from "./FormMasuk";
 import { masukGoogle } from "./actions";
 
@@ -29,7 +30,7 @@ async function Isi({ searchParams }: PageProps<"/masuk">) {
 export default function Masuk(props: PageProps<"/masuk">) {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat halaman masuk" />}>
         <Isi {...props} />
       </Suspense>
     </main>
