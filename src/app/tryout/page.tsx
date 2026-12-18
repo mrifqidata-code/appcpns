@@ -5,6 +5,7 @@ import { rpc, type PaketTryout, type Riwayat } from "@/lib/tryout";
 import { skorTerbaikPerPaket } from "@/lib/engagement";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import DaftarPaket from "./DaftarPaket";
 
 const INFO: Record<string, string> = {
@@ -53,7 +54,7 @@ async function Isi({ searchParams }: PageProps<"/tryout">) {
 export default function Tryout(props: PageProps<"/tryout">) {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat paket tryout…" />}>
         <Isi {...props} />
       </Suspense>
     </main>

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { admin } from "@/lib/supabase/admin";
 import { kuotaPengguna, type SoalLatihan } from "@/lib/latihan";
 import {
@@ -38,24 +39,49 @@ export type RingkasanBeranda = {
 
 const AMBANG_DEFAULT = { TWK: 65, TIU: 80, TKP: 166 };
 
-export async function progresSemuaSubTopik(uid: string): Promise<ProgresTopik[]> {
+type KatalogSoalCache = {
+  kadaluarsa: number;
+  topik: { id: string; slug: string; nama: string; subtes_kode: string }[];
+  jumlahPerTopik: Map<string, number>;
+  topikDariSoal: Map<string, string>;
+};
+
+let katalogCache: KatalogSoalCache | null = null;
+
+async function muatKatalogSoal(): Promise<KatalogSoalCache> {
+  if (katalogCache && Date.now() < katalogCache.kadaluarsa) {
+    return katalogCache;
+  }
   const db = admin();
-  const [{ data: topik }, { data: soalList }, { data: jawaban }] = await Promise.all([
+  const [{ data: topik }, { data: soalList }] = await Promise.all([
     db.from("sub_topik").select("id, slug, nama, subtes_kode").order("subtes_kode").order("nama"),
     db.from("soal").select("id, sub_topik_id").eq("status", "terbit"),
-    db.from("jawaban_latihan").select("soal_id, benar, skor").eq("user_id", uid),
   ]);
-
   const jumlahPerTopik = new Map<string, number>();
   const topikDariSoal = new Map<string, string>();
   for (const s of soalList ?? []) {
     jumlahPerTopik.set(s.sub_topik_id, (jumlahPerTopik.get(s.sub_topik_id) ?? 0) + 1);
     topikDariSoal.set(s.id, s.sub_topik_id);
   }
+  katalogCache = {
+    kadaluarsa: Date.now() + 60_000, // cache 60 detik di memori server agar tidak scan 780 soal tiap navigasi
+    topik: topik ?? [],
+    jumlahPerTopik,
+    topikDariSoal,
+  };
+  return katalogCache;
+}
+
+export const progresSemuaSubTopik = cache(async (uid: string): Promise<ProgresTopik[]> => {
+  const db = admin();
+  const [katalog, { data: jawaban }] = await Promise.all([
+    muatKatalogSoal(),
+    db.from("jawaban_latihan").select("soal_id, benar, skor").eq("user_id", uid),
+  ]);
 
   const stat = new Map<string, { n: number; poin: number; maks: number }>();
   for (const j of jawaban ?? []) {
-    const tid = topikDariSoal.get(j.soal_id);
+    const tid = katalog.topikDariSoal.get(j.soal_id);
     if (!tid) continue;
     const cur = stat.get(tid) ?? { n: 0, poin: 0, maks: 0 };
     cur.n += 1;
@@ -69,21 +95,21 @@ export async function progresSemuaSubTopik(uid: string): Promise<ProgresTopik[]>
     stat.set(tid, cur);
   }
 
-  return (topik ?? []).map((t) => {
+  return katalog.topik.map((t) => {
     const st = stat.get(t.id);
     return {
       id: t.id,
       slug: t.slug,
       nama: t.nama,
       subtes_kode: t.subtes_kode,
-      jumlah: jumlahPerTopik.get(t.id) ?? 0,
+      jumlah: katalog.jumlahPerTopik.get(t.id) ?? 0,
       dijawab: st?.n ?? 0,
       persen: st && st.maks > 0 ? Math.round((st.poin / st.maks) * 100) : null,
     };
   });
-}
+});
 
-export async function ringkasanBeranda(uid: string): Promise<RingkasanBeranda> {
+export const ringkasanBeranda = cache(async (uid: string): Promise<RingkasanBeranda> => {
   const db = admin();
   const hariIni = tanggalHariIniWib();
 
@@ -181,7 +207,7 @@ export async function ringkasanBeranda(uid: string): Promise<RingkasanBeranda> {
     jumlahSoalSalah,
     jumlahBookmark: jumlahBookmark ?? 0,
   };
-}
+});
 
 export async function skorTerbaikPerPaket(uid: string): Promise<Record<string, { total: number; lulus: boolean }>> {
   const db = admin();

@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: { serverActions: { bodySizeLimit: "3mb" } }, // unggah gambar soal dan impor CSV maks 2 MB
+  experimental: {
+    staleTimes: { dynamic: 30, static: 180 },
+    serverActions: { bodySizeLimit: "3mb" }, // unggah gambar soal dan impor CSV maks 2 MB
+  },
   async headers() {
     return [
       {

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { rpc, type Langganan, type Transaksi } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import { bayarAksi, cekStatusAksi } from "./actions";
 import TombolBayar from "./TombolBayar";
 
@@ -106,7 +107,7 @@ async function Isi({ searchParams }: PageProps<"/langganan">) {
 export default function Langganan(props: PageProps<"/langganan">) {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat paket langganan…" />}>
         <Isi {...props} />
       </Suspense>
     </main>

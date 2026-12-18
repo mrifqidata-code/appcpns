@@ -5,6 +5,7 @@ import { kuotaPengguna } from "@/lib/latihan";
 import { progresSemuaSubTopik, ringkasanBeranda } from "@/lib/engagement";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import { IkonApi, IkonBookmark, IkonPetir, IkonUlang } from "@/app/Ikon";
 import DaftarTopik from "./DaftarTopik";
 
@@ -83,7 +84,7 @@ async function Isi() {
 export default function Latihan() {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat daftar latihan…" />}>
         <Isi />
       </Suspense>
     </main>

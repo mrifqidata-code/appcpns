@@ -541,6 +541,18 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 }
 .kartu-menu:active { transform: scale(.98); }
 
+@keyframes kilauSkeleton {
+  0% { opacity: .55; }
+  50% { opacity: .95; }
+  100% { opacity: .55; }
+}
+.skeleton-garis {
+  height: 14px;
+  border-radius: 8px;
+  background: var(--garis-lembut);
+  animation: kilauSkeleton 1.2s ease-in-out infinite;
+}
+
 /* Micro-interaction animasi masuk */
 @keyframes masukHalus {
   from { opacity: 0; transform: translateY(6px); }

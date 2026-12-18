@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { admin } from "@/lib/supabase/admin";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import { keluarAksi } from "@/app/masuk/actions";
 import PengaturanTampilan from "@/app/PengaturanTampilan";
 import FormProfil from "./FormProfil";
@@ -55,7 +56,7 @@ async function Isi() {
 export default function Profil() {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat profil…" />}>
         <Isi />
       </Suspense>
     </main>

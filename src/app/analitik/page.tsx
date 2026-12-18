@@ -5,6 +5,7 @@ import { rpc, type Analitik } from "@/lib/tryout";
 import { progresSemuaSubTopik, ringkasanBeranda } from "@/lib/engagement";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import GrafikTren from "./GrafikTren";
 
 async function Isi() {
@@ -125,7 +126,7 @@ async function Isi() {
 export default function Analitik() {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat analitik…" />}>
         <Isi />
       </Suspense>
     </main>

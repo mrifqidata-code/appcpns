@@ -9,6 +9,7 @@ import { hitungAmbang } from "@/lib/engagement-hitung";
 import { keluarAksi } from "./masuk/actions";
 import PratinjauSoal from "./PratinjauSoal";
 import BottomNav, { SideRail } from "./BottomNav";
+import KerangkaMemuat from "./KerangkaMemuat";
 import { IkonApi, IkonBookmark, IkonLatihan, IkonTryout, IkonUlang } from "./Ikon";
 
 async function Isi() {
@@ -279,7 +280,7 @@ async function Isi() {
 export default function Home() {
   return (
     <main>
-      <Suspense fallback={<p className="muted">Memuat…</p>}>
+      <Suspense fallback={<KerangkaMemuat judul="Memuat beranda…" />}>
         <Isi />
       </Suspense>
     </main>
