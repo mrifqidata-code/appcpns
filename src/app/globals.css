@@ -394,60 +394,7 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
 :focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
 .cat-atas, .cat-bawah { scroll-margin: 80px; }
 
-/* Responsivitas Tablet & Desktop */
-@media (min-width: 768px) {
-  main { max-width: 680px; padding: 32px 24px 96px; }
-  .admin { max-width: 840px; }
-  .modal { align-items: center; }
-  .grid-tamu {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 20px;
-    align-items: start;
-  }
-  main:has(.grid-tamu) { max-width: 920px; }
-  .grid-dashboard {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-    gap: 16px;
-    align-items: stretch;
-  }
-}
-@media (min-width: 960px) {
-  .side-rail {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 236px;
-    background: var(--permukaan);
-    border-right: 1px solid var(--garis-lembut);
-    padding: 20px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    z-index: 15;
-  }
-  body:has(.side-rail) main {
-    margin-left: 236px;
-    max-width: 920px;
-    padding: 32px 36px 56px;
-  }
-  .bottom-nav { display: none; }
-}
-@media (min-width: 900px) {
-  .cat { max-width: 1080px; }
-  .cat-isi {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
-    gap: 24px;
-    padding: 24px 20px;
-  }
-  .cat-panel { position: sticky; top: 82px; max-height: calc(100dvh - 160px); overflow-y: auto; }
-}
-
-/* Desktop Sidebar Rail */
+/* Desktop Sidebar Rail (base mobile: hidden, overridden at >= 960px below) */
 .side-rail { display: none; }
 .side-brand {
   display: flex;
@@ -484,6 +431,41 @@ label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px;
   background: var(--brand-bg);
   color: var(--brand);
   font-weight: 600;
+}
+
+.grid-tamu, .grid-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* Responsivitas Tablet & Desktop */
+@media (min-width: 768px) {
+  main { max-width: 680px; padding: 32px 24px 96px; }
+  .admin { max-width: 840px; }
+  .modal { align-items: center; }
+  .grid-tamu {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 20px;
+    align-items: start;
+  }
+  main:has(.grid-tamu) { max-width: 920px; }
+  .grid-dashboard {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+}
+@media (min-width: 900px) {
+  .cat { max-width: 1080px; }
+  .cat-isi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 24px;
+    padding: 24px 20px;
+  }
+  .cat-panel { position: sticky; top: 82px; max-height: calc(100dvh - 160px); overflow-y: auto; }
 }
 
 /* Semantic pointer affordance (R-39) */
@@ -602,7 +584,7 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 .bottom-nav-item.aktif::before {
   content: "";
   position: absolute;
-  top: -6px;
+  top: 0;
   width: 28px;
   height: 3px;
   border-radius: 0 0 3px 3px;
@@ -615,6 +597,28 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
   }
+}
+@media (min-width: 960px) {
+  .side-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 236px;
+    background: var(--permukaan);
+    border-right: 1px solid var(--garis-lembut);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 15;
+  }
+  body:has(.side-rail) main {
+    margin-left: 236px;
+    max-width: 920px;
+    padding: 32px 36px 56px;
+  }
+  .bottom-nav { display: none; }
 }
 
 /* Identitas Merek, Filter Pil & Pencarian */
