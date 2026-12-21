@@ -16,7 +16,8 @@
 - **Semantic States**: Success `#047857` (Light) / `#34D399` (Dark); Danger `#B91C1C` (Light) / `#F87171` (Dark).
 
 ## Typography
-- **Font**: `Poppins` (warm geometric clarity for Indonesian exam prose and tabular numbers), loaded via `next/font/google`.
+- **Heading & UI Font**: `Plus Jakarta Sans` (warm Indonesian EdTech character for headings, brand, navigation, buttons, and filter pills), loaded as a variable font via `next/font/google`.
+- **Body & Exam Font**: `Inter` (high legibility for long TWK/TKP passages, options A–E, explanations, and `tabular-nums` alignment for timers, scores, and TIU sequences), loaded as a variable font via `next/font/google`.
 - **No wide-tracked uppercase boilerplate**: Eyebrows and labels stay sentence/title-case or natural short labels.
 
 ## Radius & Elevation Discipline

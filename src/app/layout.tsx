@@ -1,11 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import BottomNav, { SideRail } from "./BottomNav";
 import InitTampilan from "./InitTampilan";
 import DaftarSw from "./DaftarSw";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "KisiCPNS",
@@ -28,7 +37,7 @@ export const viewport: Viewport = { themeColor: "#1E40AF", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={poppins.className}>
+    <html lang="id" className={`${plusJakartaSans.variable} ${inter.variable}`}>
       <body>
         <InitTampilan />
         <DaftarSw />
