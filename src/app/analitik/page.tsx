@@ -35,7 +35,10 @@ async function Isi() {
               Tryout terakhir ({ringkas.tryoutTerakhir.paket}): <b style={{ color: "var(--fg)" }}>{ringkas.tryoutTerakhir.total} poin</b> (TWK {ringkas.tryoutTerakhir.skor_twk} · TIU {ringkas.tryoutTerakhir.skor_tiu} · TKP {ringkas.tryoutTerakhir.skor_tkp}).
             </p>
           ) : (
-            <p className="muted" style={{ margin: 0 }}>Belum ada tryout selesai. Mulai Tryout SKD 1 untuk melihat skor awalmu.</p>
+            <div style={{ textAlign: "center", display: "flex", flexDirection: "column", gap: 6 }}>
+              <img src="/ilustrasi/empty-analitik.jpg" alt="" aria-hidden="true" className="ilustrasi-kosong" width={148} height={148} />
+              <p className="muted" style={{ margin: 0 }}>Belum ada tryout selesai. Mulai Tryout SKD 1 untuk melihat skor awalmu.</p>
+            </div>
           )}
           {ringkas.rekomendasi && (
             <Link href={`/latihan/${ringkas.rekomendasi.slug}`} className="baris">
@@ -82,7 +85,12 @@ async function Isi() {
       )}
       <section className="kolom">
         <h2>Tren tryout</h2>
-        {a.tren.length === 0 && <p className="muted">Belum ada tryout selesai.</p>}
+        {a.tren.length === 0 && (
+          <div className="kartu" style={{ textAlign: "center" }}>
+            <img src="/ilustrasi/empty-analitik.jpg" alt="" aria-hidden="true" className="ilustrasi-kosong" width={148} height={148} />
+            <p className="muted" style={{ margin: 0 }}>Belum ada tryout selesai. Selesaikan satu paket untuk melihat tren skor.</p>
+          </div>
+        )}
         {a.tren.map((t) => (
           <Link key={t.attempt_id} href={`/tryout/hasil/${t.attempt_id}`} className="baris">
             <span>{t.paket} #{t.ke}</span>

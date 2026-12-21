@@ -697,3 +697,42 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
   align-items: center;
   gap: 6px;
 }
+
+/* Ilustrasi UI */
+.ilustrasi-hero {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  background: #F6F8FC;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.ilustrasi-masuk {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+  background: #F6F8FC;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.ilustrasi-kosong {
+  width: 148px;
+  height: 148px;
+  display: block;
+  margin: 0 auto 4px;
+  border-radius: 14px;
+  background: #F6F8FC;
+  object-fit: cover;
+}
+.ilustrasi-hasil {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 14px;
+  background: #F6F8FC;
+  object-fit: cover;
+}

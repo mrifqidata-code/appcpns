@@ -17,9 +17,25 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://appcpns.vercel.app"),
   title: "KisiCPNS",
   description: "Latihan SKD CPNS: bank soal, simulasi CAT, dan skor terhadap ambang batas.",
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: "KisiCPNS — Latihan & Simulasi CAT SKD CPNS",
+    description: "780+ soal terbit, 7 paket simulasi CAT 110 soal, dan pantau skor terhadap ambang batas.",
+    url: "https://appcpns.vercel.app",
+    siteName: "KisiCPNS",
+    locale: "id_ID",
+    type: "website",
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "KisiCPNS: Latihan dan Simulasi CAT SKD CPNS" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KisiCPNS — Latihan & Simulasi CAT SKD CPNS",
+    description: "780+ soal terbit, 7 paket simulasi CAT 110 soal, dan pantau skor terhadap ambang batas.",
+    images: ["/og-image.jpg"],
+  },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

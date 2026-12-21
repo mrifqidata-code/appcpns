@@ -5,6 +5,7 @@ import { rpc, type HasilTryout, type Ulasan as UlasanData } from "@/lib/tryout";
 import { persentilAttempt, progresSemuaSubTopik } from "@/lib/engagement";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import Ulasan from "./Ulasan";
 import TombolBagikan from "./TombolBagikan";
 
@@ -36,14 +37,31 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
         kembaliHref="/tryout"
         kembaliLabel="Daftar tryout"
       />
-      <div className="baris-aksi" style={{ marginBottom: 14 }}>
-        <div className="baris-aksi" style={{ gap: 6 }}>
-          <span className={`lencana ${h.lulus ? "sukses" : "bahaya"}`}>
-            {h.lulus ? "Lolos ambang batas" : `Belum lolos ${belum.join(", ")}`}
-          </span>
-          {persentil !== null && (
-            <span className="lencana brand">Di atas {persentil}% peserta</span>
-          )}
+      <div className="kartu" style={{ marginBottom: 14 }}>
+        <div className="baris-aksi" style={{ flexWrap: "nowrap", alignItems: "center" }}>
+          <img
+            src={h.lulus ? "/ilustrasi/hasil-lolos.jpg" : "/ilustrasi/hasil-hampir.jpg"}
+            alt=""
+            aria-hidden="true"
+            className="ilustrasi-hasil"
+            width={84}
+            height={84}
+          />
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+            <div className="baris-aksi" style={{ gap: 6, justifyContent: "flex-start" }}>
+              <span className={`lencana ${h.lulus ? "sukses" : "bahaya"}`}>
+                {h.lulus ? "Lolos ambang batas" : `Belum lolos ${belum.join(", ")}`}
+              </span>
+              {persentil !== null && (
+                <span className="lencana brand">Di atas {persentil}% peserta</span>
+              )}
+            </div>
+            <p className="muted" style={{ margin: 0 }}>
+              {h.lulus
+                ? "Semua subtes melewati ambang batas. Pertahankan konsistensimu!"
+                : "Sedikit lagi! Fokus perbaiki subtes yang masih di bawah batas."}
+            </p>
+          </div>
         </div>
         <TombolBagikan
           paket={h.paket}
@@ -104,5 +122,5 @@ async function Isi({ params }: PageProps<"/tryout/hasil/[id]">) {
 }
 
 export default function Hasil(props: PageProps<"/tryout/hasil/[id]">) {
-  return <Suspense fallback={<main><p className="muted">Memuat hasil…</p></main>}><Isi {...props} /></Suspense>;
+  return <Suspense fallback={<main><KerangkaMemuat judul="Memuat hasil tryout" /></main>}><Isi {...props} /></Suspense>;
 }

@@ -13,6 +13,14 @@ async function Isi({ searchParams }: PageProps<"/masuk">) {
     <>
       <HeaderHalaman judul="Masuk ke KisiCPNS" />
       <div className="kartu" style={{ marginBottom: 14 }}>
+        <img
+          src="/ilustrasi/masuk.jpg"
+          alt=""
+          aria-hidden="true"
+          className="ilustrasi-masuk"
+          width={280}
+          height={210}
+        />
         <div className="logo-baris">
           <img src="/icons/icon-192.png" alt="Logo KisiCPNS" className="logo-ikon" width={44} height={44} />
           <div>

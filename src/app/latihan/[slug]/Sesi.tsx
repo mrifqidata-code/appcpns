@@ -32,12 +32,14 @@ export default function Sesi({
   sisaAwal,
   bookmarkAwal = [],
   pesanKosong,
+  gambarKosong,
 }: {
   slug: string;
   awal: Soal[];
   sisaAwal: number | null;
   bookmarkAwal?: string[];
   pesanKosong?: string;
+  gambarKosong?: string;
 }) {
   const [antre, setAntre] = useState(awal);
   const [i, setI] = useState(0);
@@ -129,9 +131,19 @@ export default function Sesi({
 
   if (!soal) {
     return (
-      <div className="kartu">
-        <h2>{galat ?? pesanKosong ?? "Belum ada soal di sub-topik ini"}</h2>
-        <p className="muted">Kamu bisa lanjut ke topik lain atau coba Tantangan Harian.</p>
+      <div className="kartu" style={{ textAlign: "center" }}>
+        {gambarKosong && (
+          <img
+            src={gambarKosong}
+            alt=""
+            aria-hidden="true"
+            className="ilustrasi-kosong"
+            width={148}
+            height={148}
+          />
+        )}
+        <h2 style={{ margin: "4px 0 0" }}>{galat ?? pesanKosong ?? "Belum ada soal di sub-topik ini"}</h2>
+        <p className="muted" style={{ margin: 0 }}>Kamu bisa lanjut ke topik lain atau coba Tantangan Harian.</p>
         <Link className="tombol utama" href="/latihan">Kembali ke daftar latihan</Link>
       </div>
     );

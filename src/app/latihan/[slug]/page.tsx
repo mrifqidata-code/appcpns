@@ -8,21 +8,24 @@ import HeaderHalaman from "@/app/HeaderHalaman";
 import KerangkaMemuat from "@/app/KerangkaMemuat";
 import Sesi from "./Sesi";
 
-const MODE_KHUSUS: Record<string, { judul: string; eyebrow: string; kosong: string }> = {
+const MODE_KHUSUS: Record<string, { judul: string; eyebrow: string; kosong: string; gambarKosong?: string }> = {
   harian: {
     judul: "Tantangan Harian",
     eyebrow: "5 SOAL CAMPURAN",
     kosong: "Semua soal tantangan hari ini sudah selesai dikerjakan!",
+    gambarKosong: "/ilustrasi/empty-salah.jpg",
   },
   salah: {
     judul: "Ulangi Soal Salah",
     eyebrow: "MODE PERBAIKAN",
     kosong: "Belum ada soal salah yang perlu diulang. Keren!",
+    gambarKosong: "/ilustrasi/empty-salah.jpg",
   },
   tersimpan: {
     judul: "Soal Tersimpan",
     eyebrow: "BOOKMARK",
     kosong: "Belum ada soal yang kamu simpan. Tekan tombol Simpan saat latihan.",
+    gambarKosong: "/ilustrasi/empty-bookmark.jpg",
   },
 };
 
@@ -56,7 +59,14 @@ async function Isi({ params }: PageProps<"/latihan/[slug]">) {
   return (
     <>
       <HeaderHalaman judul={judul} eyebrow={eyebrow} kembaliHref="/latihan" kembaliLabel="Daftar latihan" />
-      <Sesi slug={slug} awal={awal} sisaAwal={kuota.sisa} bookmarkAwal={bookmarkAwal} pesanKosong={khusus?.kosong} />
+      <Sesi
+        slug={slug}
+        awal={awal}
+        sisaAwal={kuota.sisa}
+        bookmarkAwal={bookmarkAwal}
+        pesanKosong={khusus?.kosong}
+        gambarKosong={khusus?.gambarKosong}
+      />
     </>
   );
 }

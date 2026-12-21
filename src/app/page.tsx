@@ -33,6 +33,14 @@ async function Isi() {
                 <p className="muted" style={{ margin: 0 }}>Latihan dan Simulasi CAT SKD CPNS</p>
               </div>
             </div>
+            <img
+              src="/ilustrasi/hero-cpns.jpg"
+              alt="Peserta sedang berlatih simulasi CAT SKD CPNS dengan tenang"
+              className="ilustrasi-hero"
+              width={640}
+              height={480}
+              fetchPriority="high"
+            />
             <p style={{ margin: 0 }}>
               Tahu persis berapa poin lagi ke ambang batas SKD, dan latihan apa yang paling cepat menutupnya.
             </p>
