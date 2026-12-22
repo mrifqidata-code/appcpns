@@ -21,8 +21,14 @@ async function Isi({ searchParams }: PageProps<"/masuk">) {
           width={280}
           height={210}
         />
-        <div className="logo-baris">
-          <img src="/icons/icon-192.png" alt="Logo KisiCPNS" className="logo-ikon" width={44} height={44} />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 6 }}>
+          <img
+            src="/brand/kisicpns-logo.png"
+            alt="KisiCPNS"
+            className="logo-lockup logo-lockup-kecil"
+            width={180}
+            height={60}
+          />
           <div>
             <strong>Satu akun untuk semua progresmu</strong>
             <p className="muted" style={{ margin: 0 }}>Simpan riwayat latihan, bookmark soal, dan skor tryout.</p>

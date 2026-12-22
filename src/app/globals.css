@@ -736,3 +736,27 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
   background: #F6F8FC;
   object-fit: cover;
 }
+.logo-lockup {
+  width: auto;
+  height: 54px;
+  max-width: 100%;
+  display: block;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #FFFFFF;
+  padding: 4px 10px;
+}
+.logo-lockup-kecil {
+  height: 46px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

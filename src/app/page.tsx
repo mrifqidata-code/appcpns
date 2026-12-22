@@ -19,19 +19,17 @@ async function Isi() {
       <>
         <div className="grid-tamu">
           <div className="kartu kartu-hero aktif">
-            <div className="logo-baris">
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <h1 className="sr-only">KisiCPNS</h1>
               <img
-                src="/icons/icon-192.png"
-                alt="Logo KisiCPNS"
-                className="logo-ikon"
-                width={48}
-                height={48}
+                src="/brand/kisicpns-logo.png"
+                alt="KisiCPNS"
+                className="logo-lockup"
+                width={220}
+                height={74}
                 fetchPriority="high"
               />
-              <div>
-                <h1 style={{ color: "var(--brand)", margin: 0 }}>KisiCPNS</h1>
-                <p className="muted" style={{ margin: 0 }}>Latihan dan Simulasi CAT SKD CPNS</p>
-              </div>
+              <p className="muted" style={{ margin: 0 }}>Latihan dan Simulasi CAT SKD CPNS</p>
             </div>
             <img
               src="/ilustrasi/hero-cpns.jpg"
