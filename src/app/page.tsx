@@ -8,6 +8,7 @@ import { ringkasanBeranda } from "@/lib/engagement";
 import { hitungAmbang } from "@/lib/engagement-hitung";
 import { keluarAksi } from "./masuk/actions";
 import PratinjauSoal from "./PratinjauSoal";
+import OnboardingSingkat from "./OnboardingSingkat";
 import BottomNav, { SideRail } from "./BottomNav";
 import KerangkaMemuat from "./KerangkaMemuat";
 import { IkonApi, IkonBookmark, IkonLatihan, IkonTryout, IkonUlang } from "./Ikon";
@@ -114,6 +115,9 @@ async function Isi() {
           </div>
         )}
       </header>
+
+      {/* Onboarding singkat untuk user baru yang belum mengatur formasi */}
+      {!p?.formasi_incaran && <OnboardingSingkat />}
 
       {/* Baris Utama Dashboard: Fokus Berikutnya + Target Harian */}
       <div className="grid-dashboard" style={{ marginBottom: 14 }}>

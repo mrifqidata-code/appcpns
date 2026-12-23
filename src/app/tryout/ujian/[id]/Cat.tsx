@@ -4,6 +4,7 @@ import { antrean, kirimAntrean } from "@/lib/antrean";
 import type { SoalCat, StatusCat } from "@/lib/tryout";
 import { muatHalaman, selesaiAksi, simpanAksi } from "../../actions";
 import TeksOpsi from "@/app/TeksOpsi";
+import KerangkaMemuat from "@/app/KerangkaMemuat";
 import { panahRadio, tabRadio } from "@/app/panahRadio";
 
 const PER_HAL = 10;
@@ -20,6 +21,7 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   const [pilihan, setPilihan] = useState<Record<string, string | null>>(() => Object.fromEntries(halaman1.map((s) => [s.soal_id, s.opsi_id])));
   const [tertunda, setTertunda] = useState(0);
   const [konfirmasi, setKonfirmasi] = useState(false);
+  const [daftarBuka, setDaftarBuka] = useState(false);
   const [selesai, setSelesai] = useState(false);
   const [galatAkhiri, setGalatAkhiri] = useState<string | null>(null);
   const [galatMuat, setGalatMuat] = useState<string | null>(null);
@@ -145,6 +147,57 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
   const jumlahAbu = status.total - new Set([...dijawab, ...ragu]).size;
   const belumDijawab = status.total - dijawab.size;
 
+  // Pintasan keyboard desktop: A-E / 1-5 pilih jawaban, Panah kiri/kanan pindah soal, R ragu-ragu
+  const aksiCatRef = useRef<{
+    pilih: (id: string) => void;
+    pergi: (k: number) => void;
+    toggleRagu: () => void;
+  } | null>(null);
+  useEffect(() => {
+    aksiCatRef.current = { pilih, pergi, toggleRagu };
+  });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (konfirmasi) return;
+      if (daftarBuka) {
+        if (e.key === "Escape") setDaftarBuka(false);
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const k = e.key.toLowerCase();
+      if (soal) {
+        const idxHuruf = ["a", "b", "c", "d", "e"].indexOf(k);
+        const idxAngka = ["1", "2", "3", "4", "5"].indexOf(k);
+        const idx = idxHuruf >= 0 ? idxHuruf : idxAngka;
+        if (idx >= 0 && soal.opsi[idx]) {
+          e.preventDefault();
+          aksiCatRef.current?.pilih(soal.opsi[idx].id);
+          return;
+        }
+      }
+      if (e.key === "ArrowLeft" && n > 1) {
+        e.preventDefault();
+        aksiCatRef.current?.pergi(n - 1);
+        return;
+      }
+      if (e.key === "ArrowRight" && n < status.total) {
+        e.preventDefault();
+        aksiCatRef.current?.pergi(n + 1);
+        return;
+      }
+      if (k === "r") {
+        e.preventDefault();
+        aksiCatRef.current?.toggleRagu();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [konfirmasi, daftarBuka, soal, n, status.total]);
+
   return (
     <div className="cat">
       <header className="cat-atas">
@@ -152,7 +205,17 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
           <div className="muted">{label}{soal ? ` · ${soal.sub_topik}` : ""}</div>
           <div style={{ fontWeight: 600 }}>Soal {n} / {status.total}</div>
         </div>
-        <div className={`timer${sisa <= 60 ? " genting" : sisa <= 600 ? " hampir" : ""}`} role="timer" aria-label="Sisa waktu">{jam(sisa)}</div>
+        <div className="baris-aksi" style={{ gap: 8, flexWrap: "nowrap" }}>
+          <button
+            type="button"
+            className="tombol ringkas tombol-daftar-mobile"
+            onClick={() => setDaftarBuka(true)}
+            aria-label={`Buka daftar soal, ${dijawab.size} dari ${status.total} dijawab`}
+          >
+            Daftar ({dijawab.size}/{status.total})
+          </button>
+          <div className={`timer${sisa <= 60 ? " genting" : sisa <= 600 ? " hampir" : ""}`} role="timer" aria-label="Sisa waktu">{jam(sisa)}</div>
+        </div>
       </header>
       {sisa > 0 && sisa <= 600 && <p className="info-offline" role="status">Sisa waktu kurang dari {sisa <= 60 ? "1" : "10"} menit.</p>}
       {tertunda > 0 && <p className="info-offline" role="status">{tertunda} jawaban tersimpan di perangkat, menunggu koneksi.</p>}
@@ -168,7 +231,7 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
                   <button className="tombol utama" type="button" onClick={() => void muat(halAktif, true)}>Coba muat ulang</button>
                 </>
               ) : (
-                <p className="muted">Memuat soal…</p>
+                <KerangkaMemuat judul="Memuat soal" />
               )}
             </div>
           ) : (
@@ -189,6 +252,9 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
             <button className={ragu.has(n) ? "tombol ragu aktif" : "tombol ragu"} aria-pressed={ragu.has(n)} onClick={toggleRagu}>Ragu-ragu</button>
             <button className="tombol utama" disabled={n === status.total} onClick={() => pergi(n + 1)}>Berikutnya</button>
           </div>
+          <p className="hint-keyboard">
+            Pintasan: <kbd>A</kbd>–<kbd>E</kbd> pilih jawaban · <kbd>←</kbd>/<kbd>→</kbd> pindah soal · <kbd>R</kbd> ragu-ragu
+          </p>
         </div>
 
         <aside className="cat-panel">
@@ -217,6 +283,42 @@ export default function Cat({ attemptId, status, halaman1 }: { attemptId: string
           {selesai ? "Menyelesaikan tryout…" : "Selesai tryout"}
         </button>
       </footer>
+
+      {daftarBuka && (
+        <div
+          className="modal modal-daftar"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-daftar-mobile"
+          onClick={(e) => { if (e.target === e.currentTarget) setDaftarBuka(false); }}
+        >
+          <div className="kartu">
+            <div className="baris-aksi">
+              <strong id="judul-daftar-mobile">Daftar soal 1-{status.total}</strong>
+              <button type="button" className="tombol ringkas" onClick={() => setDaftarBuka(false)}>Tutup</button>
+            </div>
+            <div className="legenda">
+              <span>✓ Hijau: {jumlahHijau}</span>
+              <span>? Kuning: {ragu.size}</span>
+              <span>Abu: {jumlahAbu}</span>
+            </div>
+            <div className="grid-nomor">
+              {Array.from({ length: status.total }, (_, i) => i + 1).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-label={`Soal ${k}${ragu.has(k) ? ", ragu-ragu" : dijawab.has(k) ? ", dijawab" : ", belum dijawab"}`}
+                  aria-current={k === n}
+                  className={`nomor ${ragu.has(k) ? "n-ragu" : dijawab.has(k) ? "n-jawab" : ""} ${k === n ? "n-aktif" : ""}`}
+                  onClick={() => { pergi(k); setDaftarBuka(false); }}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {konfirmasi && (
         <div className="modal" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="judul-selesai">

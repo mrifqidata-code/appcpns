@@ -60,6 +60,122 @@ export default function Sesi({
 
   const soal = antre[i];
 
+  // Pintasan keyboard desktop: A-E / 1-5 pilih opsi, Enter/ArrowRight lanjut, B bahas, S simpan
+  const aksiRef = useRef<{
+    jawab: (id: string) => void;
+    lanjut: () => void;
+    bukaPembahasan: () => void;
+    toggleBookmark: () => void;
+  } | null>(null);
+
+  const toggleBookmark = () => {
+    if (!soal) return;
+    const target = !bookmarks.has(soal.soal_id);
+    setBookmarks((prev) => {
+      const next = new Set(prev);
+      if (target) next.add(soal.soal_id);
+      else next.delete(soal.soal_id);
+      return next;
+    });
+    mulai(async () => {
+      const ok = await toggleBookmarkAksi(soal.soal_id, target).catch(() => false);
+      if (!ok) {
+        setBookmarks((prev) => {
+          const next = new Set(prev);
+          if (target) next.delete(soal.soal_id);
+          else next.add(soal.soal_id);
+          return next;
+        });
+      }
+    });
+  };
+
+  const jawab = (opsiId: string) => {
+    if (!soal || hasil || menunggu) return;
+    setPilih(opsiId);
+    setGalat(null);
+    mulai(async () => {
+      try {
+        const r = await jawabAksi(soal.soal_id, opsiId, (Date.now() - t0.current) / 1000);
+        if (r.galat) { setGalat(r.galat); setPilih(null); return; }
+        if (r.status === "kuota_habis") { setHabis(true); return; }
+        setGalat(null);
+        setHasil(r);
+        setSisa(r.sisa);
+        setRingkas((prev) => ({
+          total: prev.total + 1,
+          benar: prev.benar + (r.benar === true ? 1 : 0),
+          salah: prev.salah + (r.benar === false ? 1 : 0),
+          tkpTotal: prev.tkpTotal + (r.benar === null && typeof r.skor === "number" ? r.skor : 0),
+          tkpJumlah: prev.tkpJumlah + (r.benar === null ? 1 : 0),
+        }));
+      } catch {
+        setGalat("Gagal mengirim jawaban. Periksa koneksi lalu coba lagi.");
+        setPilih(null);
+      }
+    });
+  };
+
+  const bukaPembahasan = async () => {
+    if (!soal || muatBahas) return;
+    setGalat(null);
+    setMuatBahas(true);
+    try {
+      setBahas(await pembahasanAksi(soal.soal_id));
+    } catch {
+      setGalat("Gagal memuat pembahasan. Coba lagi.");
+    } finally {
+      setMuatBahas(false);
+    }
+  };
+
+  const lanjut = () => {
+    setPilih(null); setHasil(null); setBahas(null); setMuatBahas(false); setLapor(null); setGalat(null); t0.current = Date.now();
+    if (i + 1 < antre.length) return setI(i + 1);
+    setSelesaiBatch(true);
+  };
+
+  useEffect(() => {
+    aksiRef.current = { jawab, lanjut, bukaPembahasan: () => void bukaPembahasan(), toggleBookmark };
+  });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (habis || selesaiBatch || !soal) return;
+
+      const k = e.key.toLowerCase();
+      if (!hasil && !menunggu) {
+        const idxHuruf = ["a", "b", "c", "d", "e"].indexOf(k);
+        const idxAngka = ["1", "2", "3", "4", "5"].indexOf(k);
+        const idx = idxHuruf >= 0 ? idxHuruf : idxAngka;
+        if (idx >= 0 && soal.opsi[idx]) {
+          e.preventDefault();
+          aksiRef.current?.jawab(soal.opsi[idx].id);
+          return;
+        }
+      }
+      if (hasil && (e.key === "Enter" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        aksiRef.current?.lanjut();
+        return;
+      }
+      if (hasil && !bahas && k === "b") {
+        e.preventDefault();
+        aksiRef.current?.bukaPembahasan();
+        return;
+      }
+      if (k === "s") {
+        e.preventDefault();
+        aksiRef.current?.toggleBookmark();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [habis, selesaiBatch, soal, hasil, menunggu, bahas]);
+
   if (habis) {
     return (
       <div className="kartu">
@@ -151,66 +267,6 @@ export default function Sesi({
 
   const tersimpan = bookmarks.has(soal.soal_id);
 
-  const toggleBookmark = () => {
-    const target = !tersimpan;
-    setBookmarks((prev) => {
-      const next = new Set(prev);
-      if (target) next.add(soal.soal_id);
-      else next.delete(soal.soal_id);
-      return next;
-    });
-    mulai(async () => {
-      const ok = await toggleBookmarkAksi(soal.soal_id, target).catch(() => false);
-      if (!ok) {
-        setBookmarks((prev) => {
-          const next = new Set(prev);
-          if (target) next.delete(soal.soal_id);
-          else next.add(soal.soal_id);
-          return next;
-        });
-      }
-    });
-  };
-
-  const jawab = (opsiId: string) => {
-    if (hasil || menunggu) return;
-    setPilih(opsiId);
-    setGalat(null);
-    mulai(async () => {
-      try {
-        const r = await jawabAksi(soal.soal_id, opsiId, (Date.now() - t0.current) / 1000);
-        if (r.galat) { setGalat(r.galat); setPilih(null); return; }
-        if (r.status === "kuota_habis") { setHabis(true); return; }
-        setGalat(null);
-        setHasil(r);
-        setSisa(r.sisa);
-        setRingkas((prev) => ({
-          total: prev.total + 1,
-          benar: prev.benar + (r.benar === true ? 1 : 0),
-          salah: prev.salah + (r.benar === false ? 1 : 0),
-          tkpTotal: prev.tkpTotal + (r.benar === null && typeof r.skor === "number" ? r.skor : 0),
-          tkpJumlah: prev.tkpJumlah + (r.benar === null ? 1 : 0),
-        }));
-      } catch {
-        setGalat("Gagal mengirim jawaban. Periksa koneksi lalu coba lagi.");
-        setPilih(null);
-      }
-    });
-  };
-
-  const bukaPembahasan = async () => {
-    if (muatBahas) return;
-    setGalat(null);
-    setMuatBahas(true);
-    try {
-      setBahas(await pembahasanAksi(soal.soal_id));
-    } catch {
-      setGalat("Gagal memuat pembahasan. Coba lagi.");
-    } finally {
-      setMuatBahas(false);
-    }
-  };
-
   const kirimLaporan = (alasan: string) => {
     setGalat(null);
     mulai(async () => {
@@ -222,12 +278,6 @@ export default function Sesi({
         setGalat("Gagal mengirim laporan. Periksa koneksi lalu coba lagi.");
       }
     });
-  };
-
-  const lanjut = () => {
-    setPilih(null); setHasil(null); setBahas(null); setMuatBahas(false); setLapor(null); setGalat(null); t0.current = Date.now();
-    if (i + 1 < antre.length) return setI(i + 1);
-    setSelesaiBatch(true);
   };
 
   const kelas = (o: Opsi) => {
@@ -269,6 +319,9 @@ export default function Sesi({
         ))}
       </div>
       {galat && <p role="alert" className="galat">{galat}</p>}
+      <p className="hint-keyboard">
+        Pintasan: <kbd>A</kbd>–<kbd>E</kbd> pilih jawaban · <kbd>Enter</kbd> lanjut · <kbd>B</kbd> pembahasan · <kbd>S</kbd> simpan
+      </p>
       {hasil && (
         <div className="kartu animasi-masuk" aria-live="polite">
           <div className="baris-aksi">
