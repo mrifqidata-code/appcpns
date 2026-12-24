@@ -73,7 +73,7 @@ function IsiShell({
                 className={`side-link ${aktif ? "aktif" : ""}`}
                 aria-current={aktif ? "page" : undefined}
               >
-                <Ikon ukuran={19} />
+                <Ikon ukuran={19} terisi={aktif} />
                 <span>{label}</span>
               </Link>
             );
@@ -122,7 +122,7 @@ function IsiShell({
             aria-current={aktif ? "page" : undefined}
           >
             <span className="bottom-nav-ikon">
-              <Ikon ukuran={20} />
+              <Ikon ukuran={20} terisi={aktif} />
             </span>
             <span>{label}</span>
           </Link>
