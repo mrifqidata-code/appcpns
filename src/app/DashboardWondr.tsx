@@ -357,7 +357,7 @@ export default function DashboardWondr({
                 </Link>
               )}
 
-              <Link href="/latihan/harian" className="w-promo-card amber">
+              <Link href="/latihan/harian" className="w-promo-card bergambar promo-harian">
                 <span className="w-promo-pill">5 Soal · 5 Menit</span>
                 <strong>Tantangan Harian</strong>
                 <span className="w-promo-desc">
@@ -365,7 +365,7 @@ export default function DashboardWondr({
                 </span>
               </Link>
 
-              <Link href="/langganan" className="w-promo-card gelap">
+              <Link href="/langganan" className="w-promo-card bergambar promo-premium">
                 <span className="w-promo-pill">Premium & Pro</span>
                 <strong>Buka 7 Paket Tryout CAT</strong>
                 <span className="w-promo-desc">

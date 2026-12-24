@@ -1302,6 +1302,27 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
 }
 .w-promo-card.gelap .w-promo-pill { background: #F59E0B; color: #0F172A; }
 
+.w-promo-card.bergambar {
+  flex: 0 0 292px;
+  min-height: 146px;
+  padding-right: 118px;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  justify-content: center;
+}
+.w-promo-card.promo-harian {
+  background-image: linear-gradient(90deg, rgba(254, 249, 231, .92) 0%, rgba(254, 249, 231, .78) 56%, rgba(254, 249, 231, 0) 76%), url("/ilustrasi/promo-harian.jpg");
+  color: #0F172A;
+  border-color: rgba(245, 158, 11, .28);
+}
+.w-promo-card.promo-harian .w-promo-pill { background: #B45309; color: #FFFFFF; }
+.w-promo-card.promo-premium {
+  background-image: linear-gradient(90deg, rgba(23, 37, 84, .92) 0%, rgba(30, 64, 175, .74) 56%, rgba(30, 64, 175, 0) 76%), url("/ilustrasi/promo-premium.jpg");
+  color: #FFFFFF;
+}
+.w-promo-card.promo-premium .w-promo-pill { background: #F59E0B; color: #0F172A; }
+
 /* Dark Mode penyesuaian gaya wondr KisiCPNS */
 [data-tema="gelap"] .w-mini-strip {
   background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
