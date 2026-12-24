@@ -121,3 +121,60 @@ export function IkonPanahKanan({ ukuran = 16 }: Props) {
     </svg>
   );
 }
+
+export function IkonKeluar({ ukuran = 18 }: Props) {
+  return (
+    <svg {...base(ukuran)}>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5" />
+      <path d="M21 12H9" />
+    </svg>
+  );
+}
+
+export function IkonMahkota({ ukuran = 20 }: Props) {
+  return (
+    <svg {...base(ukuran)}>
+      <path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18Z" />
+      <path d="M4 21h16" />
+    </svg>
+  );
+}
+
+export function IkonRiwayat({ ukuran = 20 }: Props) {
+  return (
+    <svg {...base(ukuran)}>
+      <path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Z" />
+      <path d="M9 8h6M9 12h6M9 16h4" />
+    </svg>
+  );
+}
+
+export function IkonGrid({ ukuran = 20 }: Props) {
+  return (
+    <svg {...base(ukuran)}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
+export function IkonMata({ ukuran = 17, terisi = false }: Props) {
+  if (terisi) {
+    return (
+      <svg {...base(ukuran)}>
+        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a21.8 21.8 0 0 1 5.06-5.94" />
+        <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-2.16 3.19" />
+        <path d="m1 1 22 22" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...base(ukuran)}>
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
