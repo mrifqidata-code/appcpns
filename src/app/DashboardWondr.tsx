@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { RingkasanBeranda } from "@/lib/engagement";
 import { hitungAmbang } from "@/lib/engagement-hitung";
 import { keluarAksi } from "./masuk/actions";
@@ -42,25 +42,9 @@ export default function DashboardWondr({
 }: Props) {
   const [tab, setTab] = useState<TabBeranda>("belajar");
   const [sembunyiSkor, setSembunyiSkor] = useState(false);
-  const [slideAktif, setSlideAktif] = useState(0);
-  const carouselRef = useRef<HTMLDivElement>(null);
 
   const persenHarian = Math.min(100, Math.round((ringkas.soalHariIni / Math.max(1, ringkas.targetHarian)) * 100));
   const targetTercapai = ringkas.soalHariIni >= ringkas.targetHarian;
-
-  const onCarouselScroll = () => {
-    const el = carouselRef.current;
-    if (!el) return;
-    const idx = el.scrollLeft > 140 ? 1 : 0;
-    if (idx !== slideAktif) setSlideAktif(idx);
-  };
-
-  const geserKe = (idx: number) => {
-    const el = carouselRef.current;
-    if (!el) return;
-    setSlideAktif(idx);
-    el.scrollTo({ left: idx === 0 ? 0 : el.scrollWidth, behavior: "smooth" });
-  };
 
   const fiturUtama = [
     { href: "/latihan", label: "Latihan", nada: "cobalt", Ikon: IkonLatihan },
@@ -185,7 +169,7 @@ export default function DashboardWondr({
       {/* ==================== TAB BELAJAR (DEFAULT) ==================== */}
       {tab === "belajar" && (
         <div className="w-panel-tab">
-          {/* Carousel Fokus SKD (mirip kartu rekening wondr) */}
+          {/* Fokus SKD: 2 kartu berdampingan (Tryout + Target Harian) muat 1 layar */}
           <section className="w-seksi">
             <div className="w-seksi-head">
               <h2>Fokus SKD kamu</h2>
@@ -194,25 +178,16 @@ export default function DashboardWondr({
               </Link>
             </div>
 
-            <div className="w-carousel" ref={carouselRef} onScroll={onCarouselScroll}>
-              {/* Strip mini kiri: Lihat Analitik */}
-              <Link href="/analitik" className="w-mini-strip">
-                <span className="w-mini-bulat">
-                  <IkonAnalitik ukuran={18} />
-                </span>
-                <span>Lihat Analitik</span>
-              </Link>
-
-              {/* Kartu Utama Royal Cobalt */}
+            <div className="w-fokus-grid">
+              {/* Kartu Kiri: Tryout Royal Cobalt */}
               {ringkas.tryoutBerjalan ? (
                 <div className="w-kartu-hero utama">
                   <div className="w-hero-atas">
-                    <span className="w-hero-label">TRYOUT BERJALAN</span>
+                    <span className="w-hero-label">TRYOUT</span>
                     <span className="w-hero-badge">Aktif</span>
                   </div>
                   <div className="w-hero-judul">{ringkas.tryoutBerjalan.paket}</div>
                   <div className="w-hero-bawah">
-                    <span className="w-hero-sub">Masih ada soal yang belum selesai</span>
                     <Link
                       href={`/tryout/ujian/${ringkas.tryoutBerjalan.attempt_id}`}
                       className="w-hero-cta"
@@ -224,16 +199,15 @@ export default function DashboardWondr({
               ) : ringkas.tryoutTerakhir ? (
                 <div className="w-kartu-hero utama">
                   <div className="w-hero-atas">
-                    <span className="w-hero-label">{ringkas.tryoutTerakhir.paket.toUpperCase()}</span>
+                    <span className="w-hero-label">TRYOUT</span>
                     <span className="w-hero-badge">
-                      {ringkas.tryoutTerakhir.lulus ? "Lolos" : "Utama"}
+                      {ringkas.tryoutTerakhir.lulus ? "Lolos" : "Skor"}
                     </span>
                   </div>
-                  <div className="w-hero-sub-label">Skor SKD terakhir</div>
                   <div className="w-hero-angka-row">
                     <strong className="w-hero-angka">
                       {sembunyiSkor ? "•••" : `${ringkas.tryoutTerakhir.total}`}
-                      <span> poin</span>
+                      <span> pt</span>
                     </strong>
                     <button
                       type="button"
@@ -241,32 +215,32 @@ export default function DashboardWondr({
                       onClick={() => setSembunyiSkor((v) => !v)}
                       aria-label={sembunyiSkor ? "Tampilkan skor" : "Sembunyikan skor"}
                     >
-                      <IkonMata ukuran={17} terisi={sembunyiSkor} />
+                      <IkonMata ukuran={14} terisi={sembunyiSkor} />
                     </button>
                   </div>
                   <div className="w-hero-bawah">
                     <span className="w-hero-sub">
                       {sembunyiSkor
-                        ? "TWK •• · TIU •• · TKP •••"
-                        : `TWK ${ringkas.tryoutTerakhir.skor_twk} · TIU ${ringkas.tryoutTerakhir.skor_tiu} · TKP ${ringkas.tryoutTerakhir.skor_tkp}`}
+                        ? "TWK·TIU·TKP"
+                        : `${ringkas.tryoutTerakhir.skor_twk}·${ringkas.tryoutTerakhir.skor_tiu}·${ringkas.tryoutTerakhir.skor_tkp}`}
                     </span>
                     <Link
                       href={`/tryout/hasil/${ringkas.tryoutTerakhir.attempt_id}`}
                       className="w-hero-cta"
                     >
-                      Ulasan →
+                      Ulas →
                     </Link>
                   </div>
                 </div>
               ) : (
                 <div className="w-kartu-hero utama">
                   <div className="w-hero-atas">
-                    <span className="w-hero-label">TRYOUT SKD 1</span>
+                    <span className="w-hero-label">TRYOUT 1</span>
                     <span className="w-hero-badge">Gratis</span>
                   </div>
-                  <div className="w-hero-judul">110 Soal · 100 Menit</div>
+                  <div className="w-hero-judul">110 Soal</div>
                   <div className="w-hero-bawah">
-                    <span className="w-hero-sub">Petakan skor TWK, TIU, TKP kamu</span>
+                    <span className="w-hero-sub">100 menit</span>
                     <Link href="/tryout" className="w-hero-cta">
                       Mulai →
                     </Link>
@@ -274,15 +248,15 @@ export default function DashboardWondr({
                 </div>
               )}
 
-              {/* Kartu Slide 2: Target Harian Amber */}
+              {/* Kartu Kanan: Target Harian Amber */}
               <div className="w-kartu-hero amber">
                 <div className="w-hero-atas">
-                  <span className="w-hero-label">TARGET HARIAN</span>
-                  <span className="w-hero-badge">{targetTercapai ? "Tercapai" : `${persenHarian}%`}</span>
+                  <span className="w-hero-label">TARGET</span>
+                  <span className="w-hero-badge">{targetTercapai ? "Selesai" : `${persenHarian}%`}</span>
                 </div>
                 <div className="w-hero-angka-row">
                   <strong className="w-hero-angka">
-                    {ringkas.soalHariIni} / {ringkas.targetHarian}
+                    {ringkas.soalHariIni}/{ringkas.targetHarian}
                     <span> soal</span>
                   </strong>
                 </div>
@@ -291,26 +265,13 @@ export default function DashboardWondr({
                 </div>
                 <div className="w-hero-bawah">
                   <span className="w-hero-sub">
-                    {targetTercapai ? "Konsistensi hari ini mantap!" : "Kejar 5 soal cepat dulu"}
+                    {targetTercapai ? "Mantap!" : "Hari ini"}
                   </span>
                   <Link href="/latihan/harian" className="w-hero-cta">
                     Latih →
                   </Link>
                 </div>
               </div>
-            </div>
-
-            {/* Titik indikator carousel */}
-            <div className="w-dots" aria-label="Slide kartu fokus">
-              {[0, 1].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={`Kartu ${idx + 1}`}
-                  className={`w-dot ${slideAktif === idx ? "aktif" : ""}`}
-                  onClick={() => geserKe(idx)}
-                />
-              ))}
             </div>
           </section>
 
