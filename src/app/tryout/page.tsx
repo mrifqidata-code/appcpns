@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { rpc, type PaketTryout, type Riwayat } from "@/lib/tryout";
 import { skorTerbaikPerPaket } from "@/lib/engagement";
 import { penggunaSaatIni } from "@/lib/supabase/server";
-import HeaderHalaman from "@/app/HeaderHalaman";
 import KerangkaMemuat from "@/app/KerangkaMemuat";
 import DaftarPaket from "./DaftarPaket";
 
@@ -26,12 +25,14 @@ async function Isi({ searchParams }: PageProps<"/tryout">) {
   ]);
   return (
     <>
-      <HeaderHalaman judul="Tryout SKD" />
-      <nav className="nav-ringkas" aria-label="Tautan terkait">
-        <Link href="/langganan">Langganan</Link>
-        <Link href="/analitik">Analitik</Link>
-      </nav>
-      {typeof info === "string" && INFO[info] && <p role="alert" className="galat" style={{ marginBottom: 12 }}>{INFO[info]}</p>}
+      <header className="baris-aksi" style={{ marginBottom: 10 }}>
+        <h1 style={{ margin: 0 }}>Tryout SKD</h1>
+        <nav className="baris-aksi" aria-label="Tautan terkait" style={{ gap: 12 }}>
+          <Link href="/langganan" className="tautan" style={{ minHeight: 28 }}>Langganan</Link>
+          <Link href="/analitik" className="tautan" style={{ minHeight: 28 }}>Analitik</Link>
+        </nav>
+      </header>
+      {typeof info === "string" && INFO[info] && <p role="alert" className="galat" style={{ marginBottom: 8 }}>{INFO[info]}</p>}
       <DaftarPaket paket={paket} terbaik={terbaik} />
       {riwayat.length > 0 && (
         <section className="kolom">

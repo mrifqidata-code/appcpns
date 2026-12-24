@@ -8,9 +8,10 @@ type Props = {
   jumlahSoal: number;
   durasiMenit: number | null;
   label: string;
+  ringkas?: boolean;
 };
 
-export default function TombolMulai({ paketId, nama, jumlahSoal, durasiMenit, label }: Props) {
+export default function TombolMulai({ paketId, nama, jumlahSoal, durasiMenit, label, ringkas }: Props) {
   const [buka, setBuka] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [menunggu, mulai] = useTransition();
@@ -48,7 +49,7 @@ export default function TombolMulai({ paketId, nama, jumlahSoal, durasiMenit, la
 
   return (
     <>
-      <button className="tombol utama" type="button" onClick={() => setBuka(true)}>{label}</button>
+      <button className={`tombol utama${ringkas ? " ringkas" : ""}`} type="button" onClick={() => setBuka(true)}>{label}</button>
       {buka && (
         <div className="modal" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={`mulai-${paketId}`}>
           <div className="kartu">

@@ -37,7 +37,7 @@ export default function DaftarPaket({
   return (
     <>
       {paket.length > 0 && (
-        <div className="pil-grup" role="tablist" aria-label="Filter tier paket tryout" style={{ marginBottom: 12 }}>
+        <div className="pil-grup" role="tablist" aria-label="Filter tier paket tryout" style={{ marginBottom: 8 }}>
           {PIL_TIER.map((t) => (
             <button
               key={t.kode}
@@ -59,41 +59,42 @@ export default function DaftarPaket({
           const tier = LABEL_TIER[p.min_tier] ?? { teks: p.min_tier, kelas: "netral" };
           const best = terbaik[p.id];
           return (
-            <div key={p.id} className={`kartu ${p.berjalan ? "aktif" : ""}`}>
-              <div className="baris-aksi">
-                <strong>{p.nama}</strong>
-                <div className="baris-aksi" style={{ gap: 6 }}>
+            <div key={p.id} className={`kartu kartu-paket ${p.berjalan ? "aktif" : ""}`}>
+              <div className="paket-info">
+                <div className="paket-judul-baris">
+                  <strong>{p.nama}</strong>
                   <span className={`lencana ${tier.kelas}`}>{tier.teks}</span>
                   {p.berjalan && <span className="lencana peringatan">Berjalan</span>}
                 </div>
+                <div className="paket-meta">
+                  <span className="muted">{p.jumlah_soal} soal{p.durasi_menit ? ` · ${p.durasi_menit} mnt` : ""}</span>
+                  {best && (
+                    <span className={`lencana ${best.lulus ? "sukses" : "bahaya"}`}>
+                      Terbaik {best.total} · {best.lulus ? "Lolos" : "Belum lolos"}
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="baris-aksi">
-                <span className="muted">{p.jumlah_soal} soal{p.durasi_menit ? ` · ${p.durasi_menit} menit` : ""}</span>
-                {best && (
-                  <span className={`lencana ${best.lulus ? "sukses" : "bahaya"}`}>
-                    Terbaik {best.total} · {best.lulus ? "Lolos" : "Belum lolos"}
-                  </span>
+              <div className="paket-aksi">
+                {p.berjalan ? (
+                  <Link className="tombol utama ringkas" href={`/tryout/ujian/${p.berjalan}`}>Lanjut</Link>
+                ) : p.status === "ok" ? (
+                  <TombolMulai
+                    paketId={p.id}
+                    nama={p.nama}
+                    jumlahSoal={p.jumlah_soal}
+                    durasiMenit={p.durasi_menit}
+                    label={p.percobaan ? "Ulangi" : "Mulai"}
+                    ringkas
+                  />
+                ) : p.status === "terkunci" ? (
+                  <Link className="tombol ringkas" href="/langganan">
+                    {p.min_tier === "gratis" ? "Upgrade" : `Buka ${tier.teks}`}
+                  </Link>
+                ) : (
+                  <span className="lencana netral" role="note">{INFO[p.status]}</span>
                 )}
               </div>
-              {p.berjalan ? (
-                <Link className="tombol utama" href={`/tryout/ujian/${p.berjalan}`}>Lanjutkan tryout</Link>
-              ) : p.status === "ok" ? (
-                <TombolMulai
-                  paketId={p.id}
-                  nama={p.nama}
-                  jumlahSoal={p.jumlah_soal}
-                  durasiMenit={p.durasi_menit}
-                  label={p.percobaan ? "Kerjakan lagi" : "Mulai tryout"}
-                />
-              ) : p.status === "terkunci" ? (
-                <Link className="tombol" href="/langganan">
-                  {p.min_tier === "gratis"
-                    ? "Kuota gratis terpakai · Upgrade Premium"
-                    : `Terkunci · Buka dengan ${tier.teks}`}
-                </Link>
-              ) : (
-                <div className="tombol mati" role="note">{INFO[p.status]}</div>
-              )}
             </div>
           );
         })}
