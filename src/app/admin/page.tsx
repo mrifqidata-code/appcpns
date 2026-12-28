@@ -14,6 +14,7 @@ async function Isi() {
         {bisa("editor_konten") && <Link className="baris" href="/admin/soal">Bank soal</Link>}
         {bisa("editor_konten") && <Link className="baris" href="/admin/paket">Paket tryout</Link>}
         {bisa("reviewer") && <Link className="baris" href="/admin/review">Antrean review</Link>}
+        {superAdmin && <Link className="baris" href="/admin/transaksi">Transaksi &amp; aktivasi paket</Link>}
         {superAdmin && <Link className="baris" href="/admin/konfigurasi">Konfigurasi ujian</Link>}
         {peran.length === 0 && <p className="muted">Akunmu belum punya peran admin. Minta super admin menambahkannya.</p>}
       </div>

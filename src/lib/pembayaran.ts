@@ -13,20 +13,47 @@ import {
   statusResmiMayar,
 } from "./mayar";
 
-export type NamaGateway = "midtrans" | "tripay" | "mayar";
+export type NamaGateway = "midtrans" | "tripay" | "mayar" | "manual";
+
+export type InfoManual = {
+  siap: boolean;
+  wa: string | null;
+  rekening: string[];
+  qrisUrl: string | null;
+};
+
+export function infoPembayaranManual(): InfoManual {
+  const waRaw = process.env.MANUAL_WA_NUMBER?.replace(/\D/g, "") ?? "";
+  const wa = waRaw.length >= 9 ? waRaw : null;
+  const rekening = (process.env.MANUAL_BANK_INFO ?? "")
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const qrisRaw = process.env.MANUAL_QRIS_URL?.trim() ?? "";
+  const qrisUrl = qrisRaw.startsWith("/") || qrisRaw.startsWith("https://") ? qrisRaw : null;
+  return {
+    siap: Boolean(wa || rekening.length > 0 || qrisUrl),
+    wa,
+    rekening,
+    qrisUrl,
+  };
+}
 
 export function pilihGateway(
   envGateway: string | undefined,
   midtransSiap: boolean,
   tripaySiap: boolean,
   mayarSiap = false,
+  manualSiap = false,
 ): NamaGateway {
   const g = envGateway?.trim().toLowerCase();
+  if (g === "manual") return "manual";
   if (g === "mayar") return "mayar";
   if (g === "tripay") return "tripay";
   if (g === "midtrans") return "midtrans";
   if (!midtransSiap && mayarSiap) return "mayar";
   if (!midtransSiap && tripaySiap) return "tripay";
+  if (!midtransSiap && manualSiap) return "manual";
   return "midtrans";
 }
 
@@ -36,6 +63,7 @@ export function gatewayAktif(): NamaGateway {
     Boolean(process.env.MIDTRANS_SERVER_KEY?.trim()),
     tripayTerkonfigurasi(),
     mayarTerkonfigurasi(),
+    infoPembayaranManual().siap,
   );
 }
 
@@ -50,6 +78,12 @@ export async function buatCheckoutGateway(o: {
 }): Promise<{ url: string; refMetode?: string }> {
   const kembali = `${o.asal}/langganan?status=selesai`;
   const gw = gatewayAktif();
+  if (gw === "manual") {
+    return {
+      url: `/langganan?manual=${encodeURIComponent(o.orderId)}`,
+      refMetode: "manual",
+    };
+  }
   if (gw === "mayar") {
     const res = await buatHalamanBayarMayar({
       orderId: o.orderId,
@@ -135,11 +169,15 @@ async function cekSatuGateway(gw: NamaGateway, orderId: string, metodeTersimpan?
 }
 
 export async function sinkronStatusGateway(orderId: string, metodeTersimpan?: string | null): Promise<HasilStatusGateway | null> {
+  if (metodeTersimpan === "manual" || metodeTersimpan === "manual_admin") return null;
   if (metodeTersimpan?.startsWith("mayar-inv:")) {
     return cekSatuGateway("mayar", orderId, metodeTersimpan);
   }
   const utama = gatewayAktif();
-  const urutan: NamaGateway[] = [utama, ...(["mayar", "tripay", "midtrans"] as NamaGateway[]).filter((g) => g !== utama)];
+  const kandidat = ["mayar", "tripay", "midtrans"] as NamaGateway[];
+  const urutan: NamaGateway[] = utama === "manual"
+    ? kandidat
+    : [utama, ...kandidat.filter((g) => g !== utama)];
   for (const gw of urutan) {
     const hasil = await cekSatuGateway(gw, orderId, metodeTersimpan);
     if (hasil) return hasil;

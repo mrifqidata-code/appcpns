@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { infoPembayaranManual } from "@/lib/pembayaran";
+import { admin } from "@/lib/supabase/admin";
 import { rpc, type Langganan, type Transaksi } from "@/lib/tryout";
 import { penggunaSaatIni } from "@/lib/supabase/server";
 import HeaderHalaman from "@/app/HeaderHalaman";
@@ -29,19 +31,118 @@ const PESAN_SINKRON: Record<string, { kelas: string; teks: string }> = {
 };
 
 async function Isi({ searchParams }: PageProps<"/langganan">) {
-  const { status, galat, sinkron } = await searchParams;
+  const { status, galat, sinkron, manual } = await searchParams;
   const user = await penggunaSaatIni();
   if (!user) redirect("/masuk");
   const [l, trx] = await Promise.all([
     rpc<Langganan>("daftar_langganan", { uid: user.id }),
     rpc<Transaksi[]>("riwayat_transaksi", { uid: user.id, n: 10 }),
   ]);
-  const adaMenunggu = trx.some((t) => t.status === "menunggu");
+
+  const manualInfo = infoPembayaranManual();
+  const manualRef = typeof manual === "string" && manual.startsWith("KC-") ? manual : null;
+  let trxManual: { gateway_ref: string; nominal: number; paket: string } | null = null;
+
+  if (manualRef) {
+    const { data: row } = await admin()
+      .from("transaksi")
+      .select("gateway_ref, nominal, status, paket_langganan(tier, durasi, durasi_hari)")
+      .eq("user_id", user.id)
+      .eq("gateway_ref", manualRef)
+      .eq("status", "menunggu")
+      .maybeSingle();
+    if (row?.gateway_ref) {
+      const pk = Array.isArray(row.paket_langganan) ? row.paket_langganan[0] : row.paket_langganan;
+      const namaPaket = pk
+        ? `${pk.tier.toUpperCase()} ${pk.durasi === "bulan" ? `${pk.durasi_hari ?? 30} hari` : "Musim SKD"}`
+        : "Langganan KisiCPNS";
+      trxManual = { gateway_ref: row.gateway_ref, nominal: row.nominal, paket: namaPaket };
+    }
+  } else {
+    const { data: row } = await admin()
+      .from("transaksi")
+      .select("gateway_ref, nominal, paket_langganan(tier, durasi, durasi_hari)")
+      .eq("user_id", user.id)
+      .eq("status", "menunggu")
+      .eq("metode", "manual")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (row?.gateway_ref) {
+      const pk = Array.isArray(row.paket_langganan) ? row.paket_langganan[0] : row.paket_langganan;
+      const namaPaket = pk
+        ? `${pk.tier.toUpperCase()} ${pk.durasi === "bulan" ? `${pk.durasi_hari ?? 30} hari` : "Musim SKD"}`
+        : "Langganan KisiCPNS";
+      trxManual = { gateway_ref: row.gateway_ref, nominal: row.nominal, paket: namaPaket };
+    }
+  }
+
+  const adaMenungguGateway = trx.some((t) => t.status === "menunggu" && t.metode !== "manual");
   const infoSinkron = typeof sinkron === "string" ? PESAN_SINKRON[sinkron] : undefined;
+  const pesanWa = trxManual
+    ? encodeURIComponent(
+        `Halo admin KisiCPNS, saya sudah transfer untuk aktivasi paket:\n` +
+        `- Order: ${trxManual.gateway_ref}\n` +
+        `- Paket: ${trxManual.paket}\n` +
+        `- Nominal: ${rupiah(trxManual.nominal)}\n` +
+        `- Akun: ${user.email ?? user.phone ?? user.id}\n\n` +
+        `Berikut bukti transfer saya:`
+      )
+    : "";
 
   return (
     <>
       <HeaderHalaman judul="Langganan" />
+      {trxManual && (
+        <section className="kartu aktif" style={{ marginBottom: 14 }} aria-label="Instruksi pembayaran manual">
+          <div className="baris-aksi">
+            <strong>Selesaikan pembayaran</strong>
+            <span className="lencana peringatan">Menunggu transfer</span>
+          </div>
+          <p className="muted" style={{ margin: 0 }}>
+            Transfer tepat sebesar <strong style={{ color: "var(--fg)" }}>{rupiah(trxManual.nominal)}</strong> untuk paket <strong style={{ color: "var(--fg)" }}>{trxManual.paket}</strong>.
+          </p>
+          <div className="baris" style={{ fontSize: 12 }}>
+            <span className="muted">Kode order</span>
+            <strong>{trxManual.gateway_ref}</strong>
+          </div>
+          {manualInfo.qrisUrl && (
+            <div style={{ textAlign: "center" }}>
+              <img
+                src={manualInfo.qrisUrl}
+                alt="QRIS pembayaran KisiCPNS"
+                style={{ maxWidth: 220, width: "100%", height: "auto", borderRadius: 10, border: "1px solid var(--garis-lembut)" }}
+              />
+            </div>
+          )}
+          {manualInfo.rekening.length > 0 && (
+            <div className="kolom" style={{ marginBottom: 0, gap: 6 }}>
+              {manualInfo.rekening.map((rek) => (
+                <div key={rek} className="baris" style={{ fontSize: 12.5 }}>
+                  <strong>{rek}</strong>
+                </div>
+              ))}
+            </div>
+          )}
+          {manualInfo.wa ? (
+            <a
+              className="tombol utama"
+              href={`https://wa.me/${manualInfo.wa}?text=${pesanWa}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Konfirmasi transfer via WhatsApp
+            </a>
+          ) : (
+            <p className="muted" style={{ margin: 0 }}>
+              Nomor WhatsApp konfirmasi belum diatur. Hubungi admin dengan menyertakan kode order di atas.
+            </p>
+          )}
+          <p className="muted" style={{ margin: 0 }}>
+            Setelah bukti transfer dicek admin, paket langsung aktif di akunmu.
+          </p>
+        </section>
+      )}
       {status === "selesai" && (
         <div className="kartu" style={{ marginBottom: 12 }} role="status">
           <p className="info" style={{ margin: 0 }}>
@@ -58,7 +159,7 @@ async function Isi({ searchParams }: PageProps<"/langganan">) {
         <p className="muted" style={{ margin: 0 }}>
           Paket aktif: <b style={{ textTransform: "capitalize" }}>{l.tier}</b>{l.berakhir ? `, sampai ${new Date(l.berakhir).toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" })}` : ""}
         </p>
-        {adaMenunggu && status !== "selesai" && (
+        {adaMenungguGateway && status !== "selesai" && (
           <form action={cekStatusAksi}>
             <TombolBayar label="Cek status" labelMenunggu="Mengecek…" varian="netral" />
           </form>
