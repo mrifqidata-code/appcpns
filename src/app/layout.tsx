@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import BottomNav, { SideRail } from "./BottomNav";
 import InitTampilan from "./InitTampilan";
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SideRail />
         {children}
         <BottomNav />
+        <Analytics />
       </body>
     </html>
   );
